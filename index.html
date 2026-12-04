@@ -530,6 +530,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <div class="form__group"><label for="co-gov" data-i18n="checkout.gov">المحافظة</label><select id="co-gov" name="gov" required></select></div>
       <div class="form__group"><label for="co-area" data-i18n="checkout.area">المنطقة</label><input id="co-area" name="area" type="text" required></div>
       <div class="form__group form__group--full"><label for="co-address" data-i18n="checkout.address">العنوان بالتفصيل</label><textarea id="co-address" name="address" rows="3" required></textarea></div>
+      <div class="form__group form__group--full"><label>الموقع على الخريطة (إجباري)</label><button type="button" id="co-loc-btn" class="btn btn--ghost btn--block">📍 تحديد موقعي الحالي</button><small id="co-loc-status" style="display:block;margin-top:6px;color:#b45309">لازم تحدد موقعك قبل تأكيد الطلب</small></div>
       <div class="form__group form__group--full">
         <label data-i18n="checkout.payment">طريقة الدفع</label>
         <div class="radio-row"><label class="radio-card"><input type="radio" name="payment" value="cod" checked><span data-i18n="checkout.cod">الدفع عند الاستلام</span></label></div>
@@ -672,6 +673,17 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
     <div class="contact-btns" style="display:grid;gap:12px;margin-top:18px">
       <a id="ct-mail" class="btn btn--dark btn--block" href="#" rel="noopener">البريد الإلكتروني</a>
       <a id="ct-wa" class="btn btn--dark btn--block" href="#" target="_blank" rel="noopener">واتساب</a>
+      <a id="ct-chat" class="btn btn--dark btn--block" href="#/chat">💬 محادثة مع خدمة العملاء</a>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="page" id="page-chat" data-page="chat" hidden>
+    <div class="page-head"><h1 class="page-title">محادثة خدمة العملاء</h1></div>
+    <div id="chat-login" hidden style="text-align:center;padding:24px"><p>سجّل الدخول عشان تبدأ محادثة مع خدمة العملاء.</p><a href="#/login" class="btn btn--dark">تسجيل الدخول</a></div>
+    <div id="chat-wrap">
+      <div id="chat-msgs" style="height:55vh;overflow:auto;border:1px solid #e5e5e5;border-radius:14px;padding:12px;background:#fafafa;display:flex;flex-direction:column;gap:8px"></div>
+      <form id="chat-form" style="display:flex;gap:8px;margin-top:10px"><input id="chat-in" name="t" maxlength="1000" autocomplete="off" placeholder="اكتب رسالتك..." style="flex:1;padding:12px;border:1px solid #ddd;border-radius:12px;font:inherit"><button class="btn btn--dark" type="submit">إرسال</button></form>
     </div>
   </section>
 
@@ -1647,8 +1659,8 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
   }, returns: () => {
   }, privacy: () => {
   }, posts: () => window.__renderPosts && window.__renderPosts(), report: () => {
-  } };
-  const NAVMAP = { login: "account", register: "account", orders: "account", wishlist: "account", profile: "account", about: "account", contact: "account", faq: "account", returns: "account", privacy: "account", product: "categories", category: "categories", checkout: "cart", search: "categories" };
+  }, chat: () => window.__renderChat && window.__renderChat() };
+  const NAVMAP = { login: "account", register: "account", orders: "account", wishlist: "account", profile: "account", about: "account", contact: "account", chat: "account", faq: "account", returns: "account", privacy: "account", product: "categories", category: "categories", checkout: "cart", search: "categories" };
   const setActiveNav = (name) => {
     name = NAVMAP[name] || name;
     $$(".bottom-nav__item").forEach((el) => {
@@ -1972,6 +1984,32 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         toast(t("msg.cart.empty"), "error");
         return;
       }
+      if (!State.coLoc) {
+        toast(L2("لازم تحدد موقعك على الخريطة الأول (زر تحديد موقعي)", "Please share your location first"), "error");
+        const lb = $("#co-loc-btn");
+        if (lb) {
+          lb.scrollIntoView({ block: "center" });
+          lb.focus();
+        }
+        return;
+      }
+      if (!DB.isDemo) {
+        try {
+          const pu = await DB.getUser(Auth.current.uid);
+          if (pu && pu.blocked === true) {
+            toast(L2("حسابك موقوف عن الطلب. تواصل معنا.", "Your account is blocked from ordering. Contact us."), "error");
+            return;
+          }
+          const mine = await DB.listOrdersByUser(Auth.current.uid);
+          const rc = mine.filter((x) => x.status !== "cancelled" && Date.now() - new Date(x.createdAt || 0) < 864e5).length;
+          if (rc >= 5) {
+            toast(L2("وصلت للحد الأقصى: 5 طلبات كل 24 ساعة. حاول بعدين أو تواصل معنا.", "Limit reached: 5 orders per 24 hours."), "error");
+            return;
+          }
+        } catch (er) {
+          console.warn("limit check", er);
+        }
+      }
       const _ol = Store.get("order_times", []).filter((x) => Date.now() - x < 6e5);
       if (_ol.length >= 3) {
         toast("طلبات كتير في وقت قصير، حاول بعد شوية", "error");
@@ -1982,7 +2020,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         const ship = cartShipping();
         const disc = couponDiscount(sub);
         const orderId = "MRVN-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 5).toUpperCase();
-        const order = { id: orderId, userId: Auth.current.uid, customer: { name, phone, gov, area, address, notes }, payment, items: getCartDetail().map((l) => ({ id: l.product.id, name: productName(l.product), price: l.product.price, qty: l.qty, color: l.color, size: l.size })), subtotal: sub, shipping: ship, discount: disc, total: cartTotal(), coupon: ((_a2 = State.coupon) == null ? void 0 : _a2.code) || null, status: "new", createdAt: nowISO() };
+        const order = { id: orderId, userId: Auth.current.uid, customer: { name, phone, gov, area, address, notes }, payment, items: getCartDetail().map((l) => ({ id: l.product.id, name: productName(l.product), price: l.product.price, qty: l.qty, color: l.color, size: l.size })), subtotal: sub, shipping: ship, discount: disc, total: cartTotal(), coupon: ((_a2 = State.coupon) == null ? void 0 : _a2.code) || null, status: "new", location: State.coLoc, createdAt: nowISO() };
         await DB.createOrder(order);
         try {
           if (window.MRVN_ALERT_URL) fetch(window.MRVN_ALERT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: order.id, name, phone, gov, total: order.total, count: order.items.length }), keepalive: true }).catch(function() {
@@ -1992,6 +2030,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         Store.set("order_times", [...Store.get("order_times", []).filter((x) => Date.now() - x < 6e5), Date.now()]);
         State.cart = [];
         State.coupon = null;
+        State.coLoc = null;
         saveCart();
         saveCoupon();
         updateBadges();
@@ -2665,6 +2704,159 @@ window.addEventListener("error", function(ev) {
       }
     })();
   })();
+  (() => {
+    const A = () => (document.documentElement.lang || "ar") !== "en";
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest("#co-loc-btn");
+      if (!b) return;
+      e.preventDefault();
+      const st = document.getElementById("co-loc-status");
+      if (!navigator.geolocation) {
+        if (st) {
+          st.style.color = "#b91c1c";
+          st.textContent = A() ? "المتصفح لا يدعم تحديد الموقع. افتح المتجر من Safari أو Chrome." : "Location not supported";
+        }
+        return;
+      }
+      b.disabled = true;
+      if (st) {
+        st.style.color = "#555";
+        st.textContent = A() ? "جارٍ تحديد الموقع..." : "Locating...";
+      }
+      navigator.geolocation.getCurrentPosition(
+        (p) => {
+          MRVN.State.coLoc = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), at: (/* @__PURE__ */ new Date()).toISOString() };
+          b.disabled = false;
+          b.textContent = "📍 " + (A() ? "تحديث موقعي" : "Update location");
+          if (st) {
+            st.style.color = "#16803c";
+            st.textContent = A() ? "تم تحديد موقعك ✓ " : "Location saved ✓ ";
+          }
+        },
+        (er) => {
+          b.disabled = false;
+          MRVN.State.coLoc = null;
+          if (st) {
+            st.style.color = "#b91c1c";
+            st.textContent = er && er.code === 1 ? A() ? "تم رفض إذن الموقع. فعّل الموقع للمتصفح من إعدادات الهاتف ثم جرّب تاني." : "Location permission denied" : A() ? "تعذر تحديد الموقع. تأكد إن الـ GPS شغال وجرّب تاني." : "Could not get location";
+          }
+        },
+        { enableHighAccuracy: true, timeout: 2e4, maximumAge: 6e4 }
+      );
+    });
+    window.addEventListener("hashchange", () => {
+      const st = document.getElementById("co-loc-status");
+      if (st && MRVN.State.coLoc) {
+        st.style.color = "#16803c";
+        st.textContent = A() ? "تم تحديد موقعك ✓" : "Location saved ✓";
+      }
+    });
+  })();
+  (() => {
+    let unM = null, unC = null, uidC = null, chatDoc = null;
+    const A = () => (document.documentElement.lang || "ar") !== "en";
+    const F = () => MRVN.DB.firestore, U = () => MRVN.Auth.current;
+    const draw = (docs) => {
+      const el = document.getElementById("chat-msgs");
+      if (!el) return;
+      if (!docs.length) {
+        el.innerHTML = '<div style="margin:auto;color:#888;text-align:center">ابدأ المحادثة. هنرد عليك هنا.</div>';
+        return;
+      }
+      el.innerHTML = docs.map((m) => {
+        const me = m.from === "user";
+        return '<div style="max-width:82%;align-self:' + (me ? "flex-start" : "flex-end") + ";background:" + (me ? "#0a0a0a" : "#fff") + ";color:" + (me ? "#fff" : "#111") + ";border:1px solid " + (me ? "#0a0a0a" : "#ddd") + ';border-radius:14px;padding:8px 12px;white-space:pre-wrap;word-break:break-word">' + (me ? "" : '<small style="display:block;color:#1d88e0;font-weight:700;margin-bottom:2px">خدمة العملاء</small>') + esc(m.text) + "</div>";
+      }).join("");
+      el.scrollTop = el.scrollHeight;
+    };
+    const stop = () => {
+      if (unM) {
+        unM();
+        unM = null;
+      }
+      if (unC) {
+        unC();
+        unC = null;
+      }
+      uidC = null;
+      chatDoc = null;
+    };
+    window.__renderChat = () => {
+      const u = U(), lg2 = document.getElementById("chat-login"), w = document.getElementById("chat-wrap");
+      if (!u || MRVN.DB.isDemo) {
+        if (lg2) lg2.hidden = false;
+        if (w) w.hidden = true;
+        stop();
+        if (MRVN.DB.isDemo && lg2) lg2.querySelector("p").textContent = "المحادثة تحتاج Firebase.";
+        return;
+      }
+      if (lg2) lg2.hidden = true;
+      if (w) w.hidden = false;
+      if (uidC === u.uid) return;
+      stop();
+      uidC = u.uid;
+      unC = F().collection("chats").doc(u.uid).onSnapshot((d) => {
+        chatDoc = d.exists ? d.data() : null;
+        if (chatDoc && chatDoc.unreadUser && /^#\/?chat/.test(location.hash)) F().collection("chats").doc(u.uid).set({ unreadUser: false }, { merge: true }).catch(() => {
+        });
+      }, (e) => console.warn("chat doc", e.code));
+      unM = F().collection("chats").doc(u.uid).collection("messages").orderBy("createdAt").onSnapshot((s) => draw(s.docs.map((d) => ({ ...d.data(), id: d.id }))), (e) => {
+        console.warn("chat msgs", e.code);
+        const el = document.getElementById("chat-msgs");
+        if (el) el.innerHTML = '<div style="margin:auto;color:#b91c1c;text-align:center">تعذر تحميل المحادثة (' + esc(e.code || "") + ")</div>";
+      });
+    };
+    document.addEventListener("submit", async (e) => {
+      const f = e.target;
+      if (f.id !== "chat-form") return;
+      e.preventDefault();
+      const u = U();
+      if (!u) {
+        location.hash = "#/login";
+        return;
+      }
+      const inp = document.getElementById("chat-in"), text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      const now = (/* @__PURE__ */ new Date()).toISOString();
+      try {
+        const nm = (u.name || "").trim() || "عميل";
+        const b = F().batch();
+        b.set(F().collection("chats").doc(u.uid), { userId: u.uid, name: nm.slice(0, 100), lastMessage: text.slice(0, 200), lastAt: now, unreadAdmin: true, unreadUser: false }, { merge: true });
+        b.set(F().collection("chats").doc(u.uid).collection("messages").doc(), { from: "user", text: text.slice(0, 1e3), name: nm.slice(0, 100), createdAt: now });
+        await b.commit();
+      } catch (er) {
+        console.error(er);
+        inp.value = text;
+        MRVN.toast(A() ? "تعذر الإرسال (" + (er.code || "") + ")" : "Send failed", "error");
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      if (!/^#\/?chat/.test(location.hash)) stop();
+    });
+    let dotUn = null, dotUid = null;
+    setInterval(() => {
+      try {
+        const D = MRVN.DB, u = U();
+        if (!D || D.isDemo || !D.firestore) return;
+        const id = u && u.uid || null;
+        if (id === dotUid) return;
+        dotUid = id;
+        if (dotUn) {
+          dotUn();
+          dotUn = null;
+        }
+        const b = document.getElementById("ct-chat");
+        if (b) b.textContent = "💬 محادثة مع خدمة العملاء";
+        if (id) dotUn = D.firestore.collection("chats").doc(id).onSnapshot((d) => {
+          const b2 = document.getElementById("ct-chat");
+          if (b2) b2.textContent = "💬 محادثة مع خدمة العملاء" + (d.exists && d.data().unreadUser ? " ●" : "");
+        }, () => {
+        });
+      } catch (e) {
+      }
+    }, 1500);
+  })();
   const SECT = { cats: "home.cats", new: "home.new", offer: "home.offer.title", best: "home.best", split: "home.men.title", kids: "home.kids" };
   function applyContent(set) {
     const M = window.MRVN;
@@ -2786,7 +2978,7 @@ window.addEventListener("error", function(ev) {
       rp();
     }, (e) => console.error(e)));
   });
-  const SUB = ["report", "orders", "wishlist", "profile", "about", "contact", "faq", "returns", "privacy", "login", "register"];
+  const SUB = ["chat", "report", "orders", "wishlist", "profile", "about", "contact", "faq", "returns", "privacy", "login", "register"];
   var stk = [location.hash || "#/home"];
   window.addEventListener("hashchange", function() {
     var h = location.hash;
