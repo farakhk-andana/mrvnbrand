@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
+<head><!-- MRVN store v23 -->
+<meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -862,7 +862,42 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     const l = document.body.dataset.lang || "ar";
     return I18N[l] && I18N[l][k] || I18N.en && I18N.en[k] || f || k;
   };
+  const STATIC_TR = Object.assign({}, { "مصر +20": { "en": "Egypt +20", "es": "Egipto +20", "de": "Ägypten +20", "fr": "Égypte +20", "tr": "Mısır +20" }, "مصر": { "en": "Egypt", "es": "Egipto", "de": "Ägypten", "fr": "Égypte", "tr": "Mısır" }, "السعودية +966": { "en": "Saudi Arabia +966", "es": "Arabia Saudita +966", "de": "Saudi-Arabien +966", "fr": "Arabie saoudite +966", "tr": "Suudi Arabistan +966" }, "السعودية": { "en": "Saudi Arabia", "es": "Arabia Saudita", "de": "Saudi-Arabien", "fr": "Arabie saoudite", "tr": "Suudi Arabistan" }, "الإمارات +971": { "en": "UAE +971", "es": "EAU +971", "de": "VAE +971", "fr": "EAU +971", "tr": "BAE +971" }, "الإمارات": { "en": "UAE", "es": "EAU", "de": "VAE", "fr": "EAU", "tr": "BAE" }, "الكويت +965": { "en": "Kuwait +965", "es": "Kuwait +965", "de": "Kuwait +965", "fr": "Koweït +965", "tr": "Kuveyt +965" }, "الكويت": { "en": "Kuwait", "es": "Kuwait", "de": "Kuwait", "fr": "Koweït", "tr": "Kuveyt" }, "قطر +974": { "en": "Qatar +974", "es": "Catar +974", "de": "Katar +974", "fr": "Qatar +974", "tr": "Katar +974" }, "قطر": { "en": "Qatar", "es": "Catar", "de": "Katar", "fr": "Qatar", "tr": "Katar" }, "البحرين +973": { "en": "Bahrain +973", "es": "Baréin +973", "de": "Bahrain +973", "fr": "Bahreïn +973", "tr": "Bahreyn +973" }, "البحرين": { "en": "Bahrain", "es": "Baréin", "de": "Bahrain", "fr": "Bahreïn", "tr": "Bahreyn" }, "عُمان +968": { "en": "Oman +968", "es": "Omán +968", "de": "Oman +968", "fr": "Oman +968", "tr": "Umman +968" }, "عُمان": { "en": "Oman", "es": "Omán", "de": "Oman", "fr": "Oman", "tr": "Umman" }, "الأردن +962": { "en": "Jordan +962", "es": "Jordania +962", "de": "Jordanien +962", "fr": "Jordanie +962", "tr": "Ürdün +962" }, "الأردن": { "en": "Jordan", "es": "Jordania", "de": "Jordanien", "fr": "Jordanie", "tr": "Ürdün" }, "العراق +964": { "en": "Iraq +964", "es": "Irak +964", "de": "Irak +964", "fr": "Irak +964", "tr": "Irak +964" }, "العراق": { "en": "Iraq", "es": "Irak", "de": "Irak", "fr": "Irak", "tr": "Irak" }, "ليبيا +218": { "en": "Libya +218", "es": "Libia +218", "de": "Libyen +218", "fr": "Libye +218", "tr": "Libya +218" }, "ليبيا": { "en": "Libya", "es": "Libia", "de": "Libyen", "fr": "Libye", "tr": "Libya" }, "السودان +249": { "en": "Sudan +249", "es": "Sudán +249", "de": "Sudan +249", "fr": "Soudan +249", "tr": "Sudan +249" }, "السودان": { "en": "Sudan", "es": "Sudán", "de": "Sudan", "fr": "Soudan", "tr": "Sudan" }, "المغرب +212": { "en": "Morocco +212", "es": "Marruecos +212", "de": "Marokko +212", "fr": "Maroc +212", "tr": "Fas +212" }, "المغرب": { "en": "Morocco", "es": "Marruecos", "de": "Marokko", "fr": "Maroc", "tr": "Fas" }, "الجزائر +213": { "en": "Algeria +213", "es": "Argelia +213", "de": "Algerien +213", "fr": "Algérie +213", "tr": "Cezayir +213" }, "الجزائر": { "en": "Algeria", "es": "Argelia", "de": "Algerien", "fr": "Algérie", "tr": "Cezayir" }, "تونس +216": { "en": "Tunisia +216", "es": "Túnez +216", "de": "Tunesien +216", "fr": "Tunisie +216", "tr": "Tunus +216" }, "تونس": { "en": "Tunisia", "es": "Túnez", "de": "Tunesien", "fr": "Tunisie", "tr": "Tunus" } }, { "الموقع على الخريطة (إجباري)": { "en": "Location on map (required)", "es": "Ubicación en el mapa (obligatorio)", "de": "Standort auf der Karte (Pflicht)", "fr": "Position sur la carte (obligatoire)", "tr": "Haritada konum (zorunlu)" }, "📍 تحديد موقعي الحالي": { "en": "📍 Use my current location", "es": "📍 Usar mi ubicación actual", "de": "📍 Meinen Standort verwenden", "fr": "📍 Utiliser ma position", "tr": "📍 Konumumu kullan" }, "لازم تحدد موقعك قبل تأكيد الطلب": { "en": "You must set your location before confirming the order", "es": "Debes indicar tu ubicación antes de confirmar el pedido", "de": "Bitte Standort festlegen, bevor du die Bestellung bestätigst", "fr": "Indique votre position avant de confirmer la commande", "tr": "Siparişi onaylamadan önce konumunu belirlemelisin" }, "أو": { "en": "or", "es": "o", "de": "oder", "fr": "ou", "tr": "veya" }, "الدخول بحساب جوجل": { "en": "Continue with Google", "es": "Continuar con Google", "de": "Mit Google fortfahren", "fr": "Continuer avec Google", "tr": "Google ile devam et" }, "MRVN هو براند أزياء عالمي بلمسة فاخرة عصرية. نصنع قطعاً خالدة بجودة استثنائية وتفاصيل مدروسة، لعملاء يقدّرون الأناقة البسيطة والرقي.": { "en": "MRVN is a global fashion brand with a modern luxury touch. We make timeless pieces with exceptional quality and thoughtful details, for customers who value simple elegance.", "es": "MRVN es una marca de moda global con un toque de lujo moderno. Creamos piezas atemporales de calidad excepcional y detalles cuidados, para clientes que valoran la elegancia sencilla.", "de": "MRVN ist eine globale Modemarke mit modernem Luxus. Wir fertigen zeitlose Stücke in außergewöhnlicher Qualität und mit durchdachten Details für Kunden, die schlichte Eleganz schätzen.", "fr": "MRVN est une marque de mode mondiale au luxe moderne. Nous créons des pièces intemporelles d'une qualité exceptionnelle et aux détails soignés, pour des clients qui apprécient l'élégance simple.", "tr": "MRVN, modern lüks dokunuşlu global bir moda markasıdır. Sade şıklığa değer veren müşteriler için olağanüstü kalitede ve özenli detaylara sahip zamansız parçalar üretiyoruz." }, "رؤيتنا أن نقدّم تجربة تسوق راقية، من اختيار الأقمشة إلى تجربة الاستلام، مع اهتمام كامل بالعميل في كل خطوة.": { "en": "Our vision is a refined shopping experience, from choosing fabrics to receiving your order, with full attention to the customer at every step.", "es": "Nuestra visión es ofrecer una experiencia de compra refinada, desde la elección de telas hasta la entrega, con total atención al cliente en cada paso.", "de": "Unsere Vision ist ein hochwertiges Einkaufserlebnis, von der Stoffauswahl bis zur Lieferung, mit voller Aufmerksamkeit für den Kunden bei jedem Schritt.", "fr": "Notre vision : une expérience d'achat raffinée, du choix des tissus à la réception, avec une attention totale au client à chaque étape.", "tr": "Vizyonumuz, kumaş seçiminden teslimata kadar her adımda müşteriye tam özen gösteren rafine bir alışveriş deneyimi sunmaktır." }, "البريد الإلكتروني": { "en": "Email", "es": "Correo electrónico", "de": "E-Mail", "fr": "E-mail", "tr": "E-posta" }, "واتساب": { "en": "WhatsApp", "es": "WhatsApp", "de": "WhatsApp", "fr": "WhatsApp", "tr": "WhatsApp" }, "💬 محادثة مع خدمة العملاء": { "en": "💬 Chat with customer service", "es": "💬 Chatear con atención al cliente", "de": "💬 Chat mit dem Kundenservice", "fr": "💬 Discuter avec le service client", "tr": "💬 Müşteri hizmetleriyle sohbet" }, "محادثة خدمة العملاء": { "en": "Customer service chat", "es": "Chat de atención al cliente", "de": "Kundenservice-Chat", "fr": "Chat service client", "tr": "Müşteri hizmetleri sohbeti" }, "سجّل الدخول عشان تبدأ محادثة مع خدمة العملاء.": { "en": "Sign in to start a chat with customer service.", "es": "Inicia sesión para chatear con atención al cliente.", "de": "Melde dich an, um den Chat mit dem Kundenservice zu starten.", "fr": "Connectez-vous pour discuter avec le service client.", "tr": "Müşteri hizmetleriyle sohbet başlatmak için giriş yap." }, "تسجيل الدخول": { "en": "Sign in", "es": "Iniciar sesión", "de": "Anmelden", "fr": "Se connecter", "tr": "Giriş yap" }, "اكتب رسالتك...": { "en": "Type your message...", "es": "Escribe tu mensaje...", "de": "Nachricht schreiben...", "fr": "Écrivez votre message...", "tr": "Mesajını yaz..." }, "إرسال": { "en": "Send", "es": "Enviar", "de": "Senden", "fr": "Envoyer", "tr": "Gönder" }, "كم تستغرق مدة الشحن؟": { "en": "How long does shipping take?", "es": "¿Cuánto tarda el envío?", "de": "Wie lange dauert der Versand?", "fr": "Quel est le délai de livraison ?", "tr": "Kargo ne kadar sürer?" }, "من 2 إلى 5 أيام عمل حسب المحافظة.": { "en": "2 to 5 business days depending on the governorate.", "es": "De 2 a 5 días laborables según la gobernación.", "de": "2 bis 5 Werktage, je nach Gouvernement.", "fr": "De 2 à 5 jours ouvrés selon le gouvernorat.", "tr": "İle bağlı olarak 2 ila 5 iş günü." }, "هل يمكنني الاستبدال أو الاسترجاع؟": { "en": "Can I exchange or return?", "es": "¿Puedo cambiar o devolver?", "de": "Kann ich umtauschen oder zurückgeben?", "fr": "Puis-je échanger ou retourner ?", "tr": "Değişim veya iade yapabilir miyim?" }, "نعم، خلال 14 يوماً من الاستلام بشرط أن يكون المنتج بحالته الأصلية.": { "en": "Yes, within 14 days of receiving it, if the product is in its original condition.", "es": "Sí, dentro de 14 días desde la recepción, si el producto está en su estado original.", "de": "Ja, innerhalb von 14 Tagen nach Erhalt, wenn das Produkt im Originalzustand ist.", "fr": "Oui, sous 14 jours après réception, si le produit est dans son état d'origine.", "tr": "Evet, teslim aldıktan sonra 14 gün içinde, ürün orijinal durumundaysa." }, "ما طرق الدفع المتاحة؟": { "en": "What payment methods are available?", "es": "¿Qué métodos de pago hay?", "de": "Welche Zahlungsarten gibt es?", "fr": "Quels modes de paiement sont disponibles ?", "tr": "Hangi ödeme yöntemleri var?" }, "الدفع عند الاستلام فقط حالياً.": { "en": "Cash on delivery only for now.", "es": "Por ahora solo pago contra reembolso.", "de": "Derzeit nur Barzahlung bei Lieferung.", "fr": "Paiement à la livraison uniquement pour le moment.", "tr": "Şimdilik yalnızca kapıda ödeme." }, "هل الشحن مجاني؟": { "en": "Is shipping free?", "es": "¿El envío es gratis?", "de": "Ist der Versand kostenlos?", "fr": "La livraison est-elle gratuite ?", "tr": "Kargo ücretsiz mi?" }, "الشحن مجاني للطلبات فوق 1500 ج.م.": { "en": "Free shipping on orders over EGP 1,500.", "es": "Envío gratis en pedidos superiores a 1500 EGP.", "de": "Kostenloser Versand ab 1.500 EGP Bestellwert.", "fr": "Livraison gratuite pour les commandes de plus de 1 500 EGP.", "tr": "1.500 EGP üzerindeki siparişlerde ücretsiz kargo." }, "يحق للعميل طلب استبدال أو استرجاع خلال 14 يوماً من استلام الطلب، بشرط أن يكون المنتج في حالته الأصلية مع العلامات.": { "en": "Customers may request an exchange or return within 14 days of receiving the order, provided the product is in its original condition with tags.", "es": "El cliente puede solicitar un cambio o devolución dentro de 14 días desde la recepción, siempre que el producto esté en su estado original con etiquetas.", "de": "Kunden können innerhalb von 14 Tagen nach Erhalt einen Umtausch oder eine Rückgabe beantragen, sofern das Produkt unbenutzt und mit Etiketten ist.", "fr": "Le client peut demander un échange ou un retour sous 14 jours après réception, à condition que le produit soit dans son état d'origine avec étiquettes.", "tr": "Müşteri, ürün etiketleriyle birlikte orijinal durumdaysa, teslimattan sonra 14 gün içinde değişim veya iade talep edebilir." }, "يتم الاسترجاع إلى المحفظة أو تحويل بنكي بعد استلام المنتج ومراجعته.": { "en": "Refunds go to a wallet or bank transfer after the product is received and checked.", "es": "El reembolso se hace a una cartera o por transferencia bancaria tras recibir y revisar el producto.", "de": "Die Erstattung erfolgt per Wallet oder Banküberweisung, nachdem das Produkt eingegangen und geprüft wurde.", "fr": "Le remboursement se fait sur un portefeuille ou par virement bancaire après réception et vérification du produit.", "tr": "İade, ürün teslim alınıp incelendikten sonra cüzdana veya banka havalesiyle yapılır." }, "نحترم خصوصيتك ولا نشارك بياناتك مع أي جهة خارجية. تُستخدم البيانات فقط لإتمام طلباتك والتواصل معك.": { "en": "We respect your privacy and do not share your data with any third party. Data is used only to complete your orders and contact you.", "es": "Respetamos tu privacidad y no compartimos tus datos con terceros. Los datos solo se usan para completar tus pedidos y contactarte.", "de": "Wir respektieren deine Privatsphäre und geben deine Daten nicht an Dritte weiter. Die Daten dienen nur zur Abwicklung deiner Bestellungen und zur Kontaktaufnahme.", "fr": "Nous respectons votre vie privée et ne partageons pas vos données avec des tiers. Elles servent uniquement à traiter vos commandes et à vous contacter.", "tr": "Gizliliğine saygı duyuyoruz ve verilerini üçüncü taraflarla paylaşmıyoruz. Veriler yalnızca siparişlerini tamamlamak ve seninle iletişim kurmak için kullanılır." }, "ابحث عن منتج...": { "en": "Search for a product...", "es": "Buscar un producto...", "de": "Produkt suchen...", "fr": "Rechercher un produit...", "tr": "Ürün ara..." }, "كود الخصم": { "en": "Discount code", "es": "Código de descuento", "de": "Gutscheincode", "fr": "Code promo", "tr": "İndirim kodu" } });
+  const trStatic = () => {
+    const lg = document.body.dataset.lang || "ar";
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+      const p = n.parentElement;
+      if (!p || /^(SCRIPT|STYLE)$/.test(p.tagName) || p.closest("[data-i18n]")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    } });
+    const nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach((n) => {
+      if (n.__ar === void 0) {
+        const k = n.nodeValue.trim();
+        if (STATIC_TR[k]) n.__ar = n.nodeValue;
+        else n.__ar = null;
+      }
+      if (n.__ar) {
+        const k = n.__ar.trim();
+        n.nodeValue = lg === "ar" ? n.__ar : STATIC_TR[k][lg] || STATIC_TR[k].en || n.__ar;
+      }
+    });
+    document.querySelectorAll("[placeholder]").forEach((el) => {
+      const k = el.dataset.arPh !== void 0 ? el.dataset.arPh : el.getAttribute("placeholder");
+      if (!STATIC_TR[k]) return;
+      if (el.dataset.arPh === void 0) el.dataset.arPh = k;
+      if (el.hasAttribute("data-i18n-ph")) return;
+      el.setAttribute("placeholder", lg === "ar" ? k : STATIC_TR[k][lg] || STATIC_TR[k].en);
+    });
+  };
+  console.info("MRVN store v23");
   const applyI18n = () => {
+    try {
+      trStatic();
+    } catch (e) {
+      console.warn("trStatic", e);
+    }
     try {
       const lv = document.getElementById("st-lang-v");
       if (lv && typeof LANGS !== "undefined") lv.textContent = "Egypt | " + ((LANGS.find((l) => l[0] === document.body.dataset.lang) || [])[2] || "Arabic");
@@ -1126,14 +1161,23 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       }
       return new Promise((resolve) => {
         DB.auth.onAuthStateChanged(async (u) => {
-          if (!u) {
-            this.current = null;
+          try {
+            if (!u) {
+              this.current = null;
+              return;
+            }
+            if (this.current && this.current.uid === u.uid && this.current.name) return;
+            let profile = null;
+            try {
+              profile = await DB.getUser(u.uid);
+            } catch (e) {
+              console.warn("profile read failed", e.code, e.message);
+            }
+            if (this.current && this.current.uid === u.uid && this.current.name && !profile) return;
+            this.current = { uid: u.uid, email: u.email, name: (profile == null ? void 0 : profile.name) || (this.current && this.current.uid === u.uid ? this.current.name : "") || "", phone: (profile == null ? void 0 : profile.phone) || (this.current && this.current.uid === u.uid ? this.current.phone : "") || "", role: (profile == null ? void 0 : profile.role) || "customer", verified: !!(profile == null ? void 0 : profile.verified) };
+          } finally {
             resolve();
-            return;
           }
-          const profile = await DB.getUser(u.uid);
-          this.current = { uid: u.uid, email: u.email, name: (profile == null ? void 0 : profile.name) || "", phone: (profile == null ? void 0 : profile.phone) || "", role: (profile == null ? void 0 : profile.role) || "customer", verified: !!(profile == null ? void 0 : profile.verified) };
-          resolve();
         });
       });
     },
@@ -1962,6 +2006,10 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     setActiveNav(name);
     window.scrollTo(0, 0);
     try {
+      trStatic();
+    } catch (e) {
+    }
+    try {
       if (routes[name]) await routes[name](...params);
       else {
         showPage("home");
@@ -1970,6 +2018,10 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     } catch (e) {
       console.error("[MRVN] route error:", e);
       toast(t("msg.error"), "error");
+    }
+    try {
+      trStatic();
+    } catch (e) {
     }
   };
   const bindGlobal = () => {
@@ -2183,7 +2235,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         goNext();
       } catch (err) {
         console.error(err);
-        toast((err.code === "auth/network-request-failed" ? t("msg.error") : t("msg.auth.bad")) + (err.code ? " [" + err.code + "]" : ""), "error");
+        toast(err.code === "auth/network-request-failed" ? t("msg.error") : t("msg.auth.bad"), "error");
       }
     });
     (_j = $("#register-form")) == null ? void 0 : _j.addEventListener("submit", async (e) => {
@@ -2204,7 +2256,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         goNext();
       } catch (err) {
         console.error(err);
-        toast((err.message || t("msg.error")) + (err.code ? " [" + err.code + "]" : ""), "error");
+        toast(err && err.code === "auth/email-already-in-use" ? t("msg.auth.exists") : t("msg.error"), "error");
       }
     });
     (_k = $("#btn-logout")) == null ? void 0 : _k.addEventListener("click", async () => {
@@ -2292,16 +2344,20 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       };
     });
     (_o = $("#st-notif")) == null ? void 0 : _o.addEventListener("click", async () => {
-      const on = !Store.get("notif", false);
-      if (on && "Notification" in window && Notification.permission === "default") {
+      if ("Notification" in window && Notification.permission === "default") {
         try {
           await Notification.requestPermission();
         } catch {
         }
       }
-      Store.set("notif", on);
-      renderAccount();
-      toast(on ? t("set.on") : t("set.off"));
+      Store.set("notif", true);
+      try {
+        renderAccount();
+      } catch (e) {
+      }
+      const b = document.getElementById("btn-notif");
+      if (b) b.click();
+      else toast(L2("الإشعارات", "Notifications"));
     });
     window.addEventListener("hashchange", navigate);
   };
