@@ -129,7 +129,7 @@ const DEMO=!CFG.projectId;
 const OWNER_EMAIL='abdulrahmanahmed1543@gmail.com';
 let ME={role:'owner',perms:{}};
 const can=p=>ME.role==='owner'||!!(ME.perms&&ME.perms[p]);
-const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',areas:'orders',customers:'customers',messages:'messages',issues:'messages',chat:'chat',contact:'messages',posts:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
+const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',areas:'orders',customers:'customers',messages:'messages',issues:'messages',chat:'chat',contact:'messages',posts:'posts',notifs:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
 const vOK=v=>{const p=VIEWP[v];return p==='*'||(p==='owner'?ME.role==='owner':can(p))};
 const DEFAULT_PASS='admin123'; // كلمة مرور الوضع التجريبي، غيّرها من الإعدادات
 
@@ -217,13 +217,13 @@ window.upl=btn=>{const ta=btn.parentElement.querySelector('textarea'),i=document
   i.onchange=async()=>{if(!i.files.length)return;btn.disabled=true;btn.textContent='جارٍ المعالجة...';try{const u=await Promise.all([...i.files].map(f=>shrink(f)));const all=(ta.value.trim()?ta.value.trim()+'\n':'')+u.join('\n');if(all.length>880000){toast('الصور كبيرة على مستند واحد. قلل عدد الصور (الحد حوالي 4 صور)',1)}else{ta.value=all;pv(ta)}}catch(e){toast(e.message,1)}btn.disabled=false;btn.textContent='+ اختر صور من الجهاز'};i.click()};
 
 /* ===== التنقل ===== */
-const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['areas','مناطق التوصيل'],['coupons','الكوبونات'],['customers','العملاء'],['issues','المشكلات'],['chat','المحادثات'],['posts','المنشورات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
+const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['areas','مناطق التوصيل'],['coupons','الكوبونات'],['customers','العملاء'],['issues','المشكلات'],['chat','المحادثات'],['posts','المنشورات'],['notifs','الإشعارات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
 let NAV=NAVALL;
 const buildNav=()=>{NAV=NAVALL.filter(n=>vOK(n[0]));$('#nav').innerHTML=`<div class="brand">MRVN</div>`+NAV.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')+`<a class="out" onclick="logout()">خروج</a>`;
   document.querySelectorAll('#nav a[data-v]').forEach(a=>a.onclick=()=>location.hash='#'+a.dataset.v);refreshBadge()};
 const cur=()=>location.hash.slice(1)||'dash';
 window.onhashchange=()=>{if(!$('#app').hidden)go()};
-async function go(){let v=cur();if(!vOK(v)){v='dash';location.hash='#dash'}document.querySelectorAll('#nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+async function go(){let v=cur();if(!vOK(v)){v='dash';location.hash='#dash'}try{seenMark(v);allBadges()}catch(e){}document.querySelectorAll('#nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   try{$('#main').innerHTML=await (V[v]||V.dash)();refreshBadge()}catch(e){console.error(e);$('#main').innerHTML=`<div class="empty">تعذّر تحميل البيانات: ${esc(e.message)}</div>`}}
 const head=(t,tools='')=>`<div class="head"><h2>${t}</h2><div class="tools">${tools}</div></div>`;
 const tbl=(h,rows)=>rows.length?`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="tw"><div class="empty">لا توجد بيانات بعد</div></div>`;
@@ -272,7 +272,7 @@ window.editC=id=>{const c=C.categories.find(x=>x.id===id);
 
 /* الطلبات */
 V.orders=async()=>{await load('orders');
-  return head('الطلبات',`<input placeholder="بحث برقم الطلب أو الاسم..." oninput="flt(this)">`)+tbl(['الطلب','العميل','الإجمالي','التاريخ','الحالة',''],byDate(C.orders).map(o=>`<tr><td>#${esc(o._no||o.id)}</td><td>${esc(o.customer?.name)}<br><small style="color:var(--mut)">${esc(o.customer?.phone)}</small>${contactBtns(o.customer?.phone)}${mapL(o)?`<br><a href="${esc(mapL(o))}" target="_blank" rel="noopener" style="font-weight:700">📍 الموقع على الخريطة</a>`:''}</td><td>${money(o.total)}</td><td>${fdate(o.createdAt)}</td><td><select onchange="setSt('${esc(o.id)}',this.value)">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===(o.status||'new')?'selected':''}>${v}</option>`).join('')}</select></td><td><div class="act"><button class="btn g s" onclick="viewO('${esc(o.id)}')">تفاصيل</button><button class="btn g s" onclick="printO('${esc(o.id)}')">طباعة</button><button class="btn d s" onclick="del('orders','${esc(o.id)}')">حذف</button></div></td></tr>`))};
+  return head('الطلبات',`<input placeholder="بحث برقم الطلب أو الاسم..." oninput="flt(this)">`)+tbl(['الطلب','العميل','الإجمالي','التاريخ','الحالة',''],byDate(C.orders).map(o=>`<tr><td>#${esc(o._no||o.id)}</td><td>${esc(o.customer?.name)}<br><small style="color:var(--mut)">${esc(o.customer?.phone)}</small>${contactBtns(o.customer?.phone)}${mapL(o)?`<br><a href="${esc(mapL(o))}" target="_blank" rel="noopener" style="font-weight:700">📍 الموقع على الخريطة</a>`:''}</td><td>${money(o.total)}</td><td>${fdate(o.createdAt)}</td><td><select onchange="setSt('${esc(o.id)}',this.value)">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===(o.status||'new')?'selected':''}>${v}</option>`).join('')}</select></td><td><div class="act"><button class="btn g s" onclick="viewO('${esc(o.id)}')">تفاصيل</button><button class="btn g s" onclick="printO('${esc(o.id)}')">طباعة</button><button class="btn g s" onclick="courierO('${esc(o.id)}')">${o.courier&&o.courier.phone?'🚚 '+esc(o.courier.name||'مندوب'):'🚚 مندوب'}</button><button class="btn d s" onclick="del('orders','${esc(o.id)}')">حذف</button></div></td></tr>`))};
 const waL=p=>'https://wa.me/'+String(p||'').replace(/\D/g,'');
 const contactBtns=p=>p?`<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap"><a class="btn g s" href="tel:${esc(p)}">📞 اتصال</a><a class="btn g s" target="_blank" rel="noopener" href="${esc(waL(p))}">واتساب</a></div>`:'';
 const mapL=o=>o.location&&typeof o.location.lat==='number'&&typeof o.location.lng==='number'?'https://www.google.com/maps?q='+o.location.lat+','+o.location.lng:'';
@@ -319,6 +319,9 @@ window.printO=async id=>{const o=C.orders.find(x=>x.id===id);if(!o)return;const 
   <div class="bc"><svg xmlns="http://www.w3.org/2000/svg" width="260" height="46" viewBox="0 0 ${bcW} 46" preserveAspectRatio="none">${bcBars}</svg><div class="lt">${no}</div></div>
   <div class="ft">${set.whatsapp?'واتساب: <span class="lt">'+esc(set.whatsapp)+'</span>':''}${set.whatsapp&&set.email?' · ':''}${set.email?'البريد: <span class="lt">'+esc(set.email)+'</span>':''}${set.whatsapp||set.email?'<br>':''}تم إصدار هذه الفاتورة بتاريخ ${fdate(Date.now())} · MRVN</div>
   <div class="pb"><button onclick="print()">طباعة</button></div><script>setTimeout(function(){print()},500)<\/script></body></html>`);w.document.close()};
+window.courierO=id=>{const o=C.orders.find(x=>x.id===id);if(!o)return;const c=o.courier||{};
+  form('مندوب التوصيل - طلب #'+(o._no||o.id),[{k:'name',l:'اسم المندوب',req:1},{k:'phone',l:'رقم المندوب (مثال: 01012345678)',req:1}],{name:c.name||'',phone:c.phone||''},
+  async v=>{const ph=v.phone.replace(/[\s\-]/g,'');if(!/^\+?\d{8,15}$/.test(ph))throw new Error('رقم المندوب غير صحيح');o.courier={name:v.name.slice(0,80),phone:ph};await DB.save('orders',o)})};
 window.setSt=async(id,s)=>{const o=C.orders.find(x=>x.id===id);o.status=s;await DB.save('orders',o);toast('تم تحديث الحالة')};
 window.viewO=id=>{const o=C.orders.find(x=>x.id===id),c=o.customer||{};
   show('طلب #'+(o._no||o.id),`<button class="btn g s" onclick="printO('${esc(o.id)}')" style="margin-bottom:10px">طباعة الفاتورة</button><br><b>${esc(c.name)}</b> · ${esc(c.phone)}${contactBtns(c.phone)}<br>${esc(c.gov)} - ${esc(c.area)}<br>${esc(c.address)}${c.notes?`<br><i>ملاحظات: ${esc(c.notes)}</i>`:''}${mapL(o)?`<br><a href="${esc(mapL(o))}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-inline-end:6px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>فتح الموقع في الخرائط</a>${o.location?.note?`<br><b>توضيح الموقع:</b> ${esc(o.location.note)}`:''}`:''}${o.updatedAt?`<br><small style="color:var(--mut)">اتعدّل بواسطة العميل ${esc(fdate(o.updatedAt))}</small>`:''}<hr style="margin:10px 0;border:0;border-top:1px solid var(--line)">${(o.items||[]).map(i=>`${esc(i.name)} × ${i.qty} — ${esc(i.size||'')} <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${esc(i.color||'#ccc')};vertical-align:middle;border:1px solid var(--line)"></span> — ${money(i.price*i.qty)}`).join('<br>')}<hr style="margin:10px 0;border:0;border-top:1px solid var(--line)">المجموع: ${money(o.subtotal)}<br>الشحن: ${money(o.shipping)}<br>الخصم: ${money(o.discount)}${o.coupon?' ('+esc(o.coupon)+')':''}<br><b>الإجمالي: ${money(o.total)}</b><br>الدفع: ${o.payment==='cod'?'عند الاستلام':esc(o.payment)}`)};
@@ -353,19 +356,38 @@ const issuesView=async(title,isC)=>{await load('issues');const L=C.issues.slice(
 V.issues=()=>issuesView('المشكلات والبلاغات',false);
 window.setIssue=async(id,st)=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();const i=C.issues.find(x=>x.id===id);i.status=st;if(st==='resolved')i.resolvedAt=new Date().toISOString();await DB.save('issues',i);refreshBadge();toast('تم التحديث')};
 window.delIssue=async id=>{if(!confirm('حذف البلاغ؟'))return;await DB.del('issues',id);refreshBadge();go();toast('تم الحذف')};
-async function refreshBadge(){if(!can('messages'))return;try{const l=await DB.list('issues');[['issues',x=>true]].forEach(([v,fl])=>{const n=l.filter(x=>x.status!=='resolved'&&fl(x)).length;const el=document.querySelector('#nav a[data-v="'+v+'"]');if(el){el.querySelector('.bdg')?.remove();if(n)el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n}</span>`)}})}catch(e){}}
+function refreshBadge(){allBadges()}
+
+
+/* ===== شارات الأرقام في القائمة الجانبية ===== */
+const SEENK=v=>'mrvn_adm_seen_'+v;
+const seenT=v=>+localStorage.getItem(SEENK(v))||0;
+window.seenMark=v=>{if(v==='replies'||v==='customers'||v==='notifs')localStorage.setItem(SEENK(v),String(Date.now()))};
+const newSince=(l,v)=>{const t=seenT(v);if(!t)return 0;return (l||[]).filter(x=>new Date(x.createdAt||0).getTime()>t).length};
+window.badgeCounts=()=>{const m={};
+  if(can('orders'))m.orders=(LIVE.orders||[]).filter(o=>(o.status||'new')==='new').length;
+  if(can('chat'))m.chat=(LIVE.chats||[]).filter(x=>x.unreadAdmin).length;
+  if(can('messages')){m.issues=(LIVE.issues||[]).filter(x=>x.status!=='resolved').length;m.contact=(LIVE.contact_messages||[]).filter(x=>!x.read&&x.status!=='resolved').length}
+  if(can('posts'))m.replies=(LIVE.post_replies||[]).filter(r=>!(r.ownerReply&&r.ownerReply.text)&&new Date(r.createdAt||0).getTime()>seenT('replies')).length;
+  if(can('customers'))m.customers=newSince(LIVE.users,'customers');
+  return m};
+const LBL={orders:'طلب جديد',chat:'محادثة جديدة',issues:'بلاغ',replies:'تعليق جديد',customers:'عميل جديد'};
+window.allBadges=()=>{const m=badgeCounts();let tot=0;
+  document.querySelectorAll('#nav a[data-v]').forEach(a=>{const v=a.dataset.v;a.querySelector('.bdg')?.remove();const n=m[v]||0;if(n){tot+=n;a.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n>99?'99+':n}</span>`)}});
+  try{document.title=(tot?'('+tot+') ':'')+document.title.replace(/^\(\d+\)\s*/,'')}catch(e){}};
+window.openSummary=()=>{const m=badgeCounts();const p=Object.keys(LBL).filter(k=>m[k]).map(k=>m[k]+' '+LBL[k]);if(p.length)toast('عندك: '+p.join(' · '))};
 
 /* ===== تحديث لحظي (onSnapshot) ===== */
 let _lv=0,_lt=null;
-const LIVEP={orders:'orders',chats:'chat',delivery_areas:'orders',products:'products',categories:'products',coupons:'products',users:'customers',contact_messages:'messages',issues:'messages',posts:'posts',post_replies:'posts',post_likes:'posts',staff:'owner',logs:'owner'};
+const LIVEP={orders:'orders',chats:'chat',delivery_areas:'orders',products:'products',categories:'products',coupons:'products',users:'customers',contact_messages:'messages',issues:'messages',posts:'posts',notifications:'posts',post_replies:'posts',post_likes:'posts',staff:'owner',logs:'owner'};
 const liveRefresh=()=>{clearTimeout(_lt);_lt=setTimeout(()=>{refreshBadge();const m=$('#modal'),ae=document.activeElement;
   if(m&&!m.hidden)return;if(ae&&ae.closest&&ae.closest('#main')&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;if(!$('#app').hidden){if(cur()==='chat'&&window.drawChatList){drawChatList();chatBadge()}else{go();chatBadge()}}},120)};
-function startLive(){if(DEMO||_lv)return;_lv=1;
+function startLive(){if(DEMO||_lv)return;_lv=1;['replies','customers'].forEach(v=>{if(!seenT(v))localStorage.setItem(SEENK(v),String(Date.now()))});setTimeout(()=>{try{openSummary()}catch(e){}},3500);
   Object.entries(LIVEP).forEach(([c,p])=>{if(!(p==='owner'?ME.role==='owner':can(p)))return;let first=true;
-    fs.collection(c).onSnapshot(s=>{LIVE[c]=s.docs.map(d=>({...d.data(),id:d.id,_no:d.data().id}));if(c==='orders'||c==='users')setTimeout(()=>autoBlock(),300);if(c==='chats'){setTimeout(chatBadge,200);if(!first)s.docChanges().forEach(ch=>{if(ch.type!=='removed'&&ch.doc.data().unreadAdmin&&ch.doc.metadata.hasPendingWrites===false){try{beep()}catch(e){}}})}if(first){first=false;return}liveRefresh()},e=>{console.warn('live '+c,e.code);delete LIVE[c]})})}
+    fs.collection(c).onSnapshot(s=>{LIVE[c]=s.docs.map(d=>({...d.data(),id:d.id,_no:d.data().id}));try{allBadges()}catch(e){}if(c==='orders'||c==='users')setTimeout(()=>autoBlock(),300);if(c==='chats'){setTimeout(chatBadge,200);if(!first)s.docChanges().forEach(ch=>{if(ch.type!=='removed'&&ch.doc.data().unreadAdmin&&ch.doc.metadata.hasPendingWrites===false){try{beep()}catch(e){}}})}if(first){first=false;return}liveRefresh()},e=>{console.warn('live '+c,e.code);delete LIVE[c]})})}
 /* ===== المحادثات مع العملاء ===== */
 let CHATU=null,_cu=null;
-window.chatBadge=()=>{if(!can('chat'))return;const n=(LIVE.chats||[]).filter(x=>x.unreadAdmin).length;const el=document.querySelector('#nav a[data-v="chat"]');if(el){el.querySelector('.bdg')?.remove();if(n)el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n}</span>`)}};
+window.chatBadge=()=>{allBadges();return;if(!can('chat'))return;const n=(LIVE.chats||[]).filter(x=>x.unreadAdmin).length;const el=document.querySelector('#nav a[data-v="chat"]');if(el){el.querySelector('.bdg')?.remove();if(n)el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n}</span>`)}};
 V.chat=async()=>{await load('chats');setTimeout(()=>{drawChatList();attachThread()},0);
   return head('المحادثات مع العملاء')+`<div style="display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;align-items:start" class="chatgrid"><div id="clist" class="card" style="padding:0;max-height:70vh;overflow:auto"></div><div id="cthread" class="card" style="padding:12px"></div></div><style>@media(max-width:760px){.chatgrid{grid-template-columns:1fr!important}}</style>`};
 window.drawChatList=()=>{const el=document.getElementById('clist');if(!el)return;const L=(LIVE.chats||C.chats||[]).slice().sort((a,b)=>new Date(b.lastAt||0)-new Date(a.lastAt||0));
@@ -406,11 +428,17 @@ window.editStaff=id=>{const s=C.staff.find(x=>x.id===id);form('تعديل صلا
 window.delStaff=async id=>{const s=C.staff.find(x=>x.id===id);if(!confirm('حذف صلاحيات '+s.email+'؟ (حسابه يفضل في Firebase Authentication ومش هيقدر يدخل اللوحة)'))return;await fs.collection('staff').doc(id).delete();logEv('staff-del',s.email);go();toast('تم الحذف')};
 
 /* المنشورات */
-V.posts=async()=>{await load('posts','post_likes','post_replies');
-  return head('المنشورات',`<button class="btn" onclick="editPost()">+ منشور جديد</button>`)+tbl(['','النص','إعجابات','تعليقات','التاريخ',''],byDate(C.posts).map(p=>`<tr><td>${p.images?.[0]?`<img src="${esc(p.images[0])}" alt="">`:''}</td><td style="min-width:220px">${esc((p.text||'').slice(0,120))}</td><td>${C.post_likes.filter(l=>l.postId===p.id).length}</td><td>${C.post_replies.filter(r=>r.postId===p.id).length}</td><td>${fdate(p.createdAt)}</td><td><div class="act"><button class="btn g s" onclick="editPost('${esc(p.id)}')">تعديل</button><button class="btn d s" onclick="del('posts','${esc(p.id)}')">حذف</button></div></td></tr>`))};
+V.posts=async()=>{await load('posts','post_likes','post_replies','products');
+  return head('المنشورات',`<button class="btn" onclick="editPost()">+ منشور جديد</button>`)+tbl(['','النص','إعجابات','تعليقات','التاريخ',''],byDate(C.posts).map(p=>`<tr><td>${p.images?.[0]?`<img src="${esc(p.images[0])}" alt="">`:''}</td><td style="min-width:220px">${p.pinned?'<b>📌 مثبّت</b> ':''}${esc((p.text||'').slice(0,120))}${p.offerEnd?'<br><small style="color:var(--mut)">عرض ينتهي: '+esc(new Date(p.offerEnd).toLocaleString('ar-EG'))+'</small>':''}</td><td>${C.post_likes.filter(l=>l.postId===p.id).length}</td><td>${C.post_replies.filter(r=>r.postId===p.id).length}</td><td>${fdate(p.createdAt)}</td><td><div class="act"><button class="btn g s" onclick="editPost('${esc(p.id)}')">تعديل</button><button class="btn d s" onclick="del('posts','${esc(p.id)}')">حذف</button></div></td></tr>`))};
 window.editPost=id=>{const p=C.posts.find(x=>x.id===id);
-  form(p?'تعديل منشور':'منشور جديد',[{k:'text',l:'نص المنشور',t:'textarea',w:1},{k:'images',l:'الصور',t:'img',w:1}],p?{text:p.text,images:(p.images||[]).join('\n')}:{},
-  o=>{const im=o.images.split('\n').map(x=>x.trim()).filter(Boolean);if(!o.text&&!im.length)throw new Error('اكتب نصاً أو أضف صورة');return DB.save('posts',{...(p||{}),id:p?.id||'po'+Date.now().toString(36),text:o.text,images:im,createdAt:p?.createdAt||new Date().toISOString()})})};
+  const loc=v=>{if(!v)return '';const d=new Date(v);if(isNaN(d))return '';d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+  form(p?'تعديل منشور':'منشور جديد',[{k:'text',l:'نص المنشور',t:'textarea',w:1},{k:'images',l:'الصور',t:'img',w:1},{k:'pinned',l:'تثبيت المنشور في الأعلى',t:'check',w:1},{k:'productId',l:'زر اشتري الآن يفتح المنتج',t:'select',o:[['','بدون زر شراء']].concat(C.products.map(x=>[x.id,(x.name&&x.name.ar)||x.id])),w:1},{k:'offerBadge',l:'شارة العرض (مثال: خصم 30%) اختياري'},{k:'offerEnd',l:'ينتهي العرض في (عدّاد تنازلي) اختياري',t:'datetime-local'}],p?{text:p.text,images:(p.images||[]).join('\n'),pinned:!!p.pinned,productId:p.productId||'',offerBadge:p.offerBadge||'',offerEnd:loc(p.offerEnd)}:{},
+  o=>{const im=o.images.split('\n').map(x=>x.trim()).filter(Boolean);if(!o.text&&!im.length)throw new Error('اكتب نصاً أو أضف صورة');let end='';if(o.offerEnd){const d=new Date(o.offerEnd);if(isNaN(d))throw new Error('تاريخ العرض غير صحيح');end=d.toISOString()}return DB.save('posts',{...(p||{}),id:p?.id||'po'+Date.now().toString(36),text:o.text,images:im,pinned:!!o.pinned,productId:o.productId||'',offerBadge:o.offerBadge||'',offerEnd:end,createdAt:p?.createdAt||new Date().toISOString()})})};
+/* الإشعارات */
+V.notifs=async()=>{await load('notifications','products');
+  return head('الإشعارات',`<button class="btn" onclick="newNotif()">+ إشعار جديد لكل العملاء</button>`)+`<div class="card" style="padding:12px;margin-bottom:12px;font-size:13px;color:var(--mut)">الإشعار بيظهر للعميل جوه المتجر (جرس فوق) ويطلع له تنبيه لما يفتح المتجر. مش بيوصل والتطبيق مقفول تماما.</div>`+tbl(['العنوان','الرسالة','التاريخ',''],byDate(C.notifications).map(n=>`<tr><td><b>${esc(n.title)}</b></td><td style="min-width:220px">${esc((n.body||'').slice(0,160))}</td><td>${fdate(n.createdAt)}</td><td><button class="btn d s" onclick="del('notifications','${esc(n.id)}')">حذف</button></td></tr>`))};
+window.newNotif=()=>form('إشعار جديد',[{k:'title',l:'العنوان',req:1,w:1},{k:'body',l:'الرسالة',t:'textarea',w:1},{k:'productId',l:'يفتح منتج (اختياري)',t:'select',o:[['','بدون رابط']].concat((C.products||[]).map(x=>[x.id,(x.name&&x.name.ar)||x.id])),w:1}],{},
+  o=>DB.save('notifications',{id:'n'+Date.now().toString(36),title:o.title.slice(0,100),body:(o.body||'').slice(0,500),link:o.productId?'#/product/'+o.productId:'',createdAt:new Date().toISOString()}));
 /* التعليقات */
 V.replies=async()=>{await load('post_replies','posts','reply_contacts');
   const pt=id=>(C.posts.find(p=>p.id===id)?.text||'').slice(0,40);const ct=id=>C.reply_contacts.find(c=>c.replyId===id);
