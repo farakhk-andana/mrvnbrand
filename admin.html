@@ -129,7 +129,7 @@ const DEMO=!CFG.projectId;
 const OWNER_EMAIL='abdulrahmanahmed1543@gmail.com';
 let ME={role:'owner',perms:{}};
 const can=p=>ME.role==='owner'||!!(ME.perms&&ME.perms[p]);
-const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',customers:'customers',messages:'messages',issues:'messages',posts:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
+const VIEWP={dash:'*',products:'products',categories:'products',coupons:'products',orders:'orders',customers:'customers',messages:'messages',issues:'messages',contact:'messages',posts:'posts',replies:'posts',profile:'owner',content:'owner',security:'owner',settings:'owner',staff:'owner'};
 const vOK=v=>{const p=VIEWP[v];return p==='*'||(p==='owner'?ME.role==='owner':can(p))};
 const DEFAULT_PASS='admin123'; // كلمة مرور الوضع التجريبي، غيّرها من الإعدادات
 
@@ -217,7 +217,7 @@ window.upl=btn=>{const ta=btn.parentElement.querySelector('textarea'),i=document
   i.onchange=async()=>{if(!i.files.length)return;btn.disabled=true;btn.textContent='جارٍ المعالجة...';try{const u=await Promise.all([...i.files].map(f=>shrink(f)));const all=(ta.value.trim()?ta.value.trim()+'\n':'')+u.join('\n');if(all.length>880000){toast('الصور كبيرة على مستند واحد. قلل عدد الصور (الحد حوالي 4 صور)',1)}else{ta.value=all;pv(ta)}}catch(e){toast(e.message,1)}btn.disabled=false;btn.textContent='+ اختر صور من الجهاز'};i.click()};
 
 /* ===== التنقل ===== */
-const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['coupons','الكوبونات'],['customers','العملاء'],['messages','الرسائل'],['issues','المشكلات'],['posts','المنشورات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
+const NAVALL=[['dash','الرئيسية'],['products','المنتجات'],['categories','الأقسام'],['orders','الطلبات'],['coupons','الكوبونات'],['customers','العملاء'],['messages','الرسائل'],['issues','المشكلات'],['contact','اتصل بنا'],['posts','المنشورات'],['replies','التعليقات'],['profile','حساب النشر'],['content','محتوى المتجر'],['staff','الموظفين'],['security','الحماية'],['settings','الإعدادات']];
 let NAV=NAVALL;
 const buildNav=()=>{NAV=NAVALL.filter(n=>vOK(n[0]));$('#nav').innerHTML=`<div class="brand">MRVN</div>`+NAV.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')+`<a class="out" onclick="logout()">خروج</a>`;
   document.querySelectorAll('#nav a[data-v]').forEach(a=>a.onclick=()=>location.hash='#'+a.dataset.v);refreshBadge()};
@@ -300,11 +300,13 @@ V.messages=async()=>{await load('contact_messages');
   return head('الرسائل')+tbl(['الاسم','البريد','الرسالة','التاريخ',''],byDate(C.contact_messages).map(m=>`<tr><td>${esc(m.name)}</td><td><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td><td style="min-width:220px">${esc(m.message)}</td><td>${fdate(m.createdAt)}</td><td><button class="btn d s" onclick="del('contact_messages','${esc(m.id||m.createdAt)}')">حذف</button></td></tr>`))};
 
 /* ===== المشكلات / البلاغات ===== */
-V.issues=async()=>{await load('issues');
-  return head('المشكلات والبلاغات','<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','الموبايل','المشكلة','التاريخ','الحالة',''],byDate(C.issues).map(i=>`<tr><td>${esc(i.name)}${i.kind==='contact'?'<br><small>اتصل بنا</small>':''}</td><td>${i.phone?`<a href="tel:${esc(i.phone)}">${esc(i.phone)}</a><br><a target="_blank" rel="noopener" href="https://wa.me/${esc(String(i.phone).replace(/\D/g,''))}">واتساب</a>`:''}${i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:''}</td><td style="min-width:220px">${esc(i.message)}</td><td>${fdate(i.createdAt)}</td><td><select onchange="setIssue('${esc(i.id)}',this.value)"><option value="new" ${i.status!=='resolved'?'selected':''}>جديد</option><option value="resolved" ${i.status==='resolved'?'selected':''}>تم الحل</option></select></td><td><button class="btn d s" onclick="delIssue('${esc(i.id)}')">حذف</button></td></tr>`))};
+const issuesView=async(title,isC)=>{await load('issues');const L=C.issues.filter(x=>isC?x.kind==='contact':x.kind!=='contact');
+  return head(title,'<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','الموبايل','المشكلة','التاريخ','الحالة',''],byDate(L).map(i=>`<tr><td>${esc(i.name)}${i.kind==='contact'?'<br><small>اتصل بنا</small>':''}</td><td>${i.phone?`<a href="tel:${esc(i.phone)}">${esc(i.phone)}</a><br><a target="_blank" rel="noopener" href="https://wa.me/${esc(String(i.phone).replace(/\D/g,''))}">واتساب</a>`:''}${i.email?`<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`:''}</td><td style="min-width:220px">${esc(i.message)}</td><td>${fdate(i.createdAt)}</td><td><select onchange="setIssue('${esc(i.id)}',this.value)"><option value="new" ${i.status!=='resolved'?'selected':''}>جديد</option><option value="resolved" ${i.status==='resolved'?'selected':''}>تم الحل</option></select></td><td><button class="btn d s" onclick="delIssue('${esc(i.id)}')">حذف</button></td></tr>`))};
+V.issues=()=>issuesView('المشكلات والبلاغات',false);
+V.contact=()=>issuesView('اتصل بنا',true);
 window.setIssue=async(id,st)=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();const i=C.issues.find(x=>x.id===id);i.status=st;if(st==='resolved')i.resolvedAt=new Date().toISOString();await DB.save('issues',i);refreshBadge();toast('تم التحديث')};
 window.delIssue=async id=>{if(!confirm('حذف البلاغ؟'))return;await DB.del('issues',id);refreshBadge();go();toast('تم الحذف')};
-async function refreshBadge(){if(!can('messages'))return;try{const l=await DB.list('issues');const n=l.filter(x=>x.status!=='resolved').length;const el=document.querySelector('#nav a[data-v="issues"]');if(el){el.querySelector('.bdg')?.remove();if(n)el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n}</span>`)}}catch(e){}}
+async function refreshBadge(){if(!can('messages'))return;try{const l=await DB.list('issues');[['issues',x=>x.kind!=='contact'],['contact',x=>x.kind==='contact']].forEach(([v,fl])=>{const n=l.filter(x=>x.status!=='resolved'&&fl(x)).length;const el=document.querySelector('#nav a[data-v="'+v+'"]');if(el){el.querySelector('.bdg')?.remove();if(n)el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:#c81e1e;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-inline-start:6px">${n}</span>`)}})}catch(e){}}
 
 /* ===== تحديث لحظي (onSnapshot) ===== */
 let _lv=0,_lt=null;
@@ -363,7 +365,7 @@ V.security=async()=>{await load('orders','users','post_replies','logs');
   const fl=S.get('failed_logins',[]).filter(x=>now-new Date(x)<24*H);add(fl.length>=5,'محاولات دخول فاشلة في آخر 24 ساعة: '+fl.length);
   add(!sets.whatsapp,'رقم واتساب المتجر مش مكتوب في الإعدادات.');
   const logs=byDate(C.logs).slice(0,40);
-  return head('الحماية والتنبيهات','<button class="btn" onclick="go()">فحص دلوقتي</button>')+
+  return head('الحماية والتنبيهات','<button class="btn" onclick="go();toast(\'تم الفحص\')">فحص دلوقتي</button>')+
   `<div class="card" style="padding:16px;margin-bottom:14px"><b>نتيجة الفحص: ${issues.length?`<span class="warn">${issues.length} تنبيه</span>`:'<span class="okc">كله سليم</span>'}</b>
   ${issues.map(t=>`<div class="chk"><span class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><span>${esc(t)}</span></div>`).join('')}${oks.length?`<div class="chk"><span class="okc">✓</span><span>${oks.length} فحص تمام</span></div>`:''}</div>
   <div class="card" style="padding:16px;margin-bottom:14px;line-height:1.9"><b>الحماية الحقيقية دي بتيجي منين؟</b><br>قواعد Firebase (ملف firestore.rules) هي اللي بتمنع أي حد يكتب أو يقرأ اللي مش مسموح. الصفحة دي بتفحص وبتنبّه وقت ما تفتحها، ومش بتشتغل 24 ساعة لوحدها. للتنبيه التلقائي على تليجرام استخدم الـ Worker الاختياري (ملف worker).<br>الدخول: بعد 5 محاولات غلط بيتقفل المتصفح 5 دقائق (حماية خفيفة على الجهاز ده بس).</div>
