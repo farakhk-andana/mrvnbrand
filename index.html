@@ -359,7 +359,7 @@ img{-webkit-user-drag:none;user-drag:none}
 
 body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:empty,body:not(.data-ready) .cat-grid:empty{min-height:230px;border-radius:12px;background:linear-gradient(90deg,#f3f3f3 25%,#e8e8e8 37%,#f3f3f3 63%);background-size:400% 100%;animation:skl 1.2s ease infinite}@keyframes skl{0%{background-position:100% 50%}100%{background-position:0 50%}}
 #app-main img[loading=lazy]:not(.ld){opacity:0}#app-main img.ld{opacity:1;transition:opacity .25s}
-</style>
+#account-email{display:none!important}</style>
 </head>
 <body data-lang="ar">
 
@@ -1133,7 +1133,7 @@ async function toggleLike(postId){const D=await ready();const id=postId+'_'+dev(
 async function sendReply(postId,name,phone,text){
   const last=+localStorage.getItem('mrvn_last_reply')||0;if(Date.now()-last<20000)throw new Error(tx('wait'));
   const D=await ready();const createdAt=new Date().toISOString();
-  const rep={postId,name:name.slice(0,60),text:text.slice(0,500),createdAt};
+  const rep={postId,name:name.slice(0,60),text:text.slice(0,500),createdAt};const cu=window.MRVN&&MRVN.Auth&&MRVN.Auth.current;if(cu&&cu.uid)rep.userId=cu.uid;
   if(!D||D.isDemo){const l=lg('post_replies')||[];const id='r'+Date.now().toString(36);l.push({...rep,id});ls('post_replies',l);if(phone){const c=lg('reply_contacts')||[];c.push({id:'c'+id,replyId:id,postId,name:rep.name,phone,createdAt});ls('reply_contacts',c)}}
   else{const ref=await D.firestore.collection('post_replies').add(rep);if(phone)await D.firestore.collection('reply_contacts').add({replyId:ref.id,postId,name:rep.name,phone,createdAt})}
   localStorage.setItem('mrvn_last_reply',String(Date.now()))}
@@ -1187,6 +1187,16 @@ const tick=async()=>{const D=window.MRVN&&MRVN.DB;if(!D||D.isDemo||!D.firestore)
   uid=u;if(unsub){unsub();unsub=null}list=[];draw();
   if(uid)unsub=D.firestore.collection('issues').where('userId','==',uid).onSnapshot(s=>{list=s.docs.map(d=>({...d.data(),id:d.id}));draw()},e=>console.warn('my issues',e.code))};
 setInterval(tick,1500);window.addEventListener('hashchange',()=>setTimeout(draw,200));})();
+
+/* تعليقاتي: لحظي + حذف */
+(()=>{let uid=null,unsub=null,list=[];
+const box=()=>{let b=document.getElementById('my-comments');if(!b){const p=document.getElementById('page-posts');if(!p)return null;b=document.createElement('div');b.id='my-comments';b.style.cssText='margin:20px 12px';p.appendChild(b)}return b};
+const draw=()=>{const b=box();if(!b)return;if(!uid||!list.length){b.innerHTML='';return}const A=(document.documentElement.lang||'ar')!=='en';
+  b.innerHTML='<h3 style="margin:0 0 10px">'+(A?'تعليقاتي':'My comments')+'</h3>'+list.slice().sort((x,y)=>new Date(y.createdAt||0)-new Date(x.createdAt||0)).map(r=>'<div style="border:1px solid #ddd;border-radius:12px;padding:10px;margin-bottom:8px"><div style="white-space:pre-wrap;word-break:break-word">'+esc(r.text)+'</div><button type="button" data-delcm="'+esc(r.id)+'" style="margin-top:6px;background:none;border:1px solid #c81e1e;color:#c81e1e;border-radius:8px;padding:3px 12px;cursor:pointer">'+(A?'حذف':'Delete')+'</button></div>').join('');
+  b.querySelectorAll('[data-delcm]').forEach(x=>x.onclick=async()=>{if(!confirm(A?'حذف التعليق؟':'Delete comment?'))return;try{await MRVN.DB.firestore.collection('post_replies').doc(x.dataset.delcm).delete()}catch(e){console.error(e);MRVN.toast('error','error')}})};
+const tick=()=>{const D=window.MRVN&&MRVN.DB;if(!D||D.isDemo||!D.firestore)return;const u=MRVN.Auth&&MRVN.Auth.current&&MRVN.Auth.current.uid||null;if(u===uid)return;uid=u;if(unsub){unsub();unsub=null}list=[];draw();
+  if(uid)unsub=D.firestore.collection('post_replies').where('userId','==',uid).onSnapshot(s=>{list=s.docs.map(d=>({...d.data(),id:d.id}));draw()},e=>console.warn('my comments',e.code))};
+setInterval(tick,1500);window.addEventListener('hashchange',()=>setTimeout(draw,300));setInterval(()=>{if(/^#\/?posts/.test(location.hash)&&!document.getElementById('my-comments'))draw()},1500)})();
 const SECT={cats:'home.cats',new:'home.new',offer:'home.offer.title',best:'home.best',split:'home.men.title',kids:'home.kids'};
 function applyContent(set){const M=window.MRVN;if(!M)return;const c=set.content||{};['ar','en'].forEach(l=>Object.entries(c[l]||{}).forEach(([k,v])=>{if(v&&M.I18N[l])M.I18N[l][k]=v}));
   const hide=set.hide||[];Object.entries(SECT).forEach(([id,key])=>{const el=document.querySelector('[data-i18n="'+key+'"]');const sec=el&&el.closest('section');if(sec)sec.style.display=hide.includes(id)?'none':''});
