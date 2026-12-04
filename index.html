@@ -3556,5 +3556,99 @@ window.addEventListener("error", function(ev) {
   document.head.appendChild(st);
 })();
 </script>
+<script>(function() {
+  if (!/[?&]debug=1/.test(location.search)) return;
+  var box = document.createElement("pre");
+  box.id = "mrvn-debug";
+  box.style.cssText = "position:fixed;inset:0;z-index:99999;margin:0;padding:14px;background:#fff;color:#000;font:12px/1.5 monospace;white-space:pre-wrap;overflow:auto;direction:ltr;text-align:left";
+  document.body.appendChild(box);
+  var L = [];
+  function p(x) {
+    L.push(x);
+    box.textContent = "MRVN DEBUG v24 (temporary)\n" + location.href + "\n\n" + L.join("\n");
+  }
+  function er(e) {
+    return (e && e.code ? e.code : "error") + " | " + (e && e.message ? String(e.message).slice(0, 160) : String(e));
+  }
+  async function run() {
+    p("time: " + (/* @__PURE__ */ new Date()).toISOString());
+    p("host: " + location.hostname);
+    var cfg = window.MRVN_FIREBASE_CONFIG || {};
+    p("demo mode: " + !!window.MRVN_IS_DEMO);
+    p("projectId: " + cfg.projectId);
+    p("authDomain: " + cfg.authDomain);
+    p("apiKey: " + (cfg.apiKey ? String(cfg.apiKey).slice(0, 6) + "..." : "MISSING"));
+    if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
+      p("FIREBASE NOT INITIALIZED (config missing or script blocked)");
+      return;
+    }
+    var au = firebase.auth(), fs = firebase.firestore();
+    p("firestore database: default (store code uses the default database)");
+    await new Promise(function(r) {
+      var u = au.onAuthStateChanged(function() {
+        u();
+        r();
+      });
+      setTimeout(r, 4e3);
+    });
+    var cu = au.currentUser;
+    p("signed in: " + (cu ? cu.email + " uid=" + cu.uid + " verified=" + cu.emailVerified : "NO (sign in or sign up in the store first, then reload with ?debug=1)"));
+    async function T(name, f) {
+      try {
+        var r = await f();
+        p("OK   " + name + (r !== void 0 ? " -> " + r : ""));
+      } catch (e) {
+        p("FAIL " + name + " -> " + er(e));
+      }
+    }
+    await T("read settings", async function() {
+      var d = await fs.collection("settings").limit(1).get();
+      return d.size + " docs";
+    });
+    await T("read products", async function() {
+      var d = await fs.collection("products").limit(3).get();
+      return d.size + " docs";
+    });
+    await T("read notifications (to==all)", async function() {
+      var d = await fs.collection("notifications").where("to", "==", "all").get();
+      return d.size + " docs";
+    });
+    if (cu) {
+      await T("read notifications (to==my uid)", async function() {
+        var d = await fs.collection("notifications").where("to", "==", cu.uid).get();
+        return d.size + " docs";
+      });
+      await T("read my users/" + cu.uid, async function() {
+        var d = await fs.collection("users").doc(cu.uid).get();
+        return d.exists ? "exists, fields: " + Object.keys(d.data()).join(",") : "DOES NOT EXIST";
+      });
+      await T("write my users doc (same data as signup)", async function() {
+        var ref = fs.collection("users").doc(cu.uid);
+        var d = await ref.get();
+        if (d.exists) {
+          await ref.set({ debugAt: (/* @__PURE__ */ new Date()).toISOString() }, { merge: true });
+          return "updated existing";
+        }
+        await ref.set({ email: cu.email || "", name: cu.displayName || "", phone: "", role: "customer", createdAt: (/* @__PURE__ */ new Date()).toISOString() }, { merge: true });
+        return "created";
+      });
+      await T("read my orders", async function() {
+        var d = await fs.collection("orders").where("userId", "==", cu.uid).get();
+        return d.size + " docs";
+      });
+    }
+    p("\nDONE. Take a screenshot of this whole screen and send it.");
+  }
+  function go() {
+    run().catch(function(e) {
+      p("CRASH " + er(e));
+    });
+  }
+  if (document.readyState === "complete") setTimeout(go, 1500);
+  else window.addEventListener("load", function() {
+    setTimeout(go, 1500);
+  });
+})();
+</script>
 </body>
 </html>
