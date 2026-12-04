@@ -602,6 +602,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <button type="submit" class="btn btn--dark btn--block" data-i18n="auth.login">تسجيل الدخول</button>
       <p class="form__hint"><span data-i18n="auth.noAccount">ليس لديك حساب؟</span> <a href="#/register" data-i18n="auth.register">إنشاء حساب</a></p>
     </form>
+    <div class="gsign-wrap" style="margin-top:14px;text-align:center"><div style="color:#888;font-size:13px;margin-bottom:10px">أو</div><button type="button" data-gsignin class="btn btn--block" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#222;border:1px solid #ddd"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>الدخول بحساب جوجل</span></button></div>
   </section>
 
   <!-- REGISTER -->
@@ -616,6 +617,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <button type="submit" class="btn btn--dark btn--block" data-i18n="auth.register">إنشاء حساب</button>
       <p class="form__hint"><span data-i18n="auth.hasAccount">لديك حساب بالفعل؟</span> <a href="#/login" data-i18n="auth.login">تسجيل الدخول</a></p>
     </form>
+    <div class="gsign-wrap" style="margin-top:14px;text-align:center"><div style="color:#888;font-size:13px;margin-bottom:10px">أو</div><button type="button" data-gsignin class="btn btn--block" style="display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#222;border:1px solid #ddd"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>الدخول بحساب جوجل</span></button></div>
   </section>
 
   <!-- REPORT -->
@@ -667,16 +669,9 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
   <!-- CONTACT -->
   <section class="page" id="page-contact" data-page="contact" hidden>
     <div class="page-head"><h1 class="page-title" data-i18n="contact.title">اتصل بنا</h1></div>
-    <form id="contact-form" class="form" novalidate>
-      <div class="form__group"><label data-i18n="auth.name">الاسم</label><input name="name" type="text" required></div>
-      <div class="form__group"><label data-i18n="auth.email">البريد الإلكتروني</label><input name="email" type="email" required></div>
-      <div class="form__group form__group--full"><label data-i18n="contact.message">رسالتك</label><textarea name="message" rows="4" required></textarea></div>
-      <button class="btn btn--dark" type="submit" data-i18n="contact.send">إرسال</button>
-    </form>
-    <div class="my-issues" style="margin-top:22px"></div>
-    <div class="contact-info">
-      <p><strong data-i18n="contact.whatsapp">واتساب:</strong> <a id="shop-whatsapp" href="#">—</a></p>
-      <p><strong data-i18n="contact.email">البريد:</strong> <a id="shop-email" href="#">—</a></p>
+    <div class="contact-btns" style="display:grid;gap:12px;margin-top:18px">
+      <a id="ct-mail" class="btn btn--dark btn--block" href="#" rel="noopener">البريد الإلكتروني</a>
+      <a id="ct-wa" class="btn btn--dark btn--block" href="#" target="_blank" rel="noopener">واتساب</a>
     </div>
   </section>
 
@@ -991,9 +986,16 @@ const renderWishlist=()=>{const host=$('#wishlist-grid');const empty=$('#wishlis
 
 const renderAccount=()=>{const wa=$('#set-wa'),num=String(MRVN_SHOP_INFO.whatsapp||'').replace(/[^\d+]/g,'');const okn=num&&!/^\+?0+$/.test(num.replace(/^\+?20/,''));if(wa){wa.href='https://wa.me/'+num.replace(/\D/g,'');wa.hidden=!okn}const lv=$('#st-lang-v');if(lv)lv.textContent=document.body.dataset.lang==='ar'?'Egypt | Arabic':'Egypt | English';const nv=$('#st-notif-v');if(nv)nv.textContent=Store.get('notif',false)?t('set.on'):t('set.off');const guest=$('#account-guest');const userBox=$('#account-user');if(!guest||!userBox)return;if(Auth.isLoggedIn()){guest.hidden=true;userBox.hidden=false;const n=$('#account-name'),e=$('#account-email'),a=$('#account-avatar');if(n)n.textContent=Auth.current.name||Auth.current.email;if(e)e.textContent=Auth.current.email;if(a)a.textContent=(Auth.current.name||Auth.current.email||'M').charAt(0).toUpperCase()}else{guest.hidden=false;userBox.hidden=true}};
 
-const renderProfile=()=>{if(!Auth.isLoggedIn()){location.hash='#/login';return}$('#pf-name').value=Auth.current.name||'';$('#pf-phone').value=Auth.current.phone||''};
+const renderProfile=()=>{if(!Auth.isLoggedIn()){location.hash='#/login';return}$('#pf-name').value=Auth.current.name||'';$('#pf-phone').value=Auth.current.phone||'';};
 
-const renderContact=()=>{const wa=$('#shop-whatsapp'),em=$('#shop-email');if(wa){wa.textContent=MRVN_SHOP_INFO.whatsapp;wa.href='https://wa.me/'+MRVN_SHOP_INFO.whatsapp.replace(/[^\d]/g,'')}if(em){em.textContent=MRVN_SHOP_INFO.email;em.href='mailto:'+MRVN_SHOP_INFO.email}};
+/* ===== إعدادات التواصل: اكتب هنا إيميل المتجر ورقم الواتساب (بدون ما حد يخترعهم) ===== */
+const CONTACT_EMAIL='';        // مثال: hello@example.com
+const CONTACT_WHATSAPP='';     // مثال: +201012345678 (مع كود الدولة)
+const renderContact=()=>{const em=$('#ct-mail'),wa=$('#ct-wa');const si=window.MRVN_SHOP_INFO||{};
+  const mail=(CONTACT_EMAIL||si.email||'').trim();const num=String(CONTACT_WHATSAPP||si.whatsapp||'').replace(/[^\d]/g,'');const okn=num.length>=8&&!/^0+$/.test(num.replace(/^20/,''));
+  const A=(document.documentElement.lang||'ar')!=='en';
+  if(em){if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){em.href='mailto:'+mail;em.onclick=null}else{em.href='#';em.onclick=e=>{e.preventDefault();toast(A?'البريد غير متاح حاليا':'Email not available yet','error')}}}
+  if(wa){if(okn){wa.href='https://wa.me/'+num;wa.onclick=null}else{wa.href='#';wa.onclick=e=>{e.preventDefault();toast(A?'واتساب غير متاح حاليا':'WhatsApp not available yet','error')}}}};
 
 /* ROUTER */
 const routes={home:()=>renderHome(),categories:()=>renderCategories(),category:id=>renderCategory(id),product:id=>renderProduct(id),search:()=>renderSearch(),cart:()=>renderCart(),checkout:()=>renderCheckout(),success:()=>{},account:()=>{renderAccount();verifyNote()},login:()=>{},register:()=>{},orders:()=>renderOrders(),wishlist:()=>renderWishlist(),profile:()=>renderProfile(),about:()=>{},contact:()=>renderContact(),faq:()=>{},returns:()=>{},privacy:()=>{},posts:()=>window.__renderPosts&&window.__renderPosts(),report:()=>{}};
@@ -1152,7 +1154,7 @@ async function render(keep){if(!isPosts())return;
   $('#pg-feed').innerHTML=list.map(o=>{const rs=replies.filter(r=>r.postId===o.id).sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
    return `<article class="post" data-post="${esc(o.id)}"><div class="post__top"><div class="post__av">${avatar(p)}</div><div><div class="post__who"><span class="nm">${esc(p.name||'MRVN')}</span>${p.verified?VB:''}</div><div class="post__date">${ago(o.createdAt,loc)}</div></div></div>${o.text?`<div class="post__text">${esc(o.text)}</div>`:''}${(o.images||[]).length?`<div class="post__imgs">${o.images.map(x=>`<img src="${esc(x)}" alt="" loading="lazy">`).join('')}</div>`:''}
    <div class="post__bar"><button class="lk ${likes.some(x=>x.id===o.id+'_'+dev())?'on':''}" data-like="${esc(o.id)}" aria-label="${tx('like')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="${likes.some(x=>x.id===o.id+'_'+dev())?'#1d88e0':'none'}" stroke="${likes.some(x=>x.id===o.id+'_'+dev())?'#1d88e0':'currentColor'}" stroke-width="1.8" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0l4-7.2a1.9 1.9 0 0 1 3.5 1.1L14 9h5.2a2 2 0 0 1 2 2.4l-1.3 6.6a2.5 2.5 0 0 1-2.4 2H9a2 2 0 0 1-2-2"/></svg><span>${likes.filter(x=>x.postId===o.id).length}</span></button><button class="cm" data-rp="${esc(o.id)}" aria-label="${tx('comment')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>${rs.length}</span></button></div>
-   <div class="rp">${rs.length?`<div class="post__date">${tx('replies')} (${rs.length})</div>`:''}${rs.map(r=>`<div class="rp__item"><b>${esc(r.name)}</b>${esc(r.text)}<br><small>${ago(r.createdAt,loc)}</small></div>`).join('')}
+   <div class="rp">${rs.length?`<div class="post__date">${tx('replies')} (${rs.length})</div>`:''}${rs.map(r=>`<div class="rp__item"><b>${esc(r.name)}</b>${esc(r.text)}<br><small>${ago(r.createdAt,loc)}</small>${r.ownerReply&&r.ownerReply.text?`<div style="margin-top:8px;margin-inline-start:12px;padding:8px 10px;background:#fff;border-radius:10px;border-inline-start:3px solid #1d88e0"><div class="post__who"><span class="nm">${esc(p.name||'MRVN')}</span>${VB}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.ownerReply.text)}</div><small>${ago(r.ownerReply.createdAt,loc)}</small></div>`:''}</div>`).join('')}
    <form class="rp__form" data-form="${esc(o.id)}" hidden><input name="name" maxlength="60" placeholder="${tx('name')}" autocomplete="name"><textarea name="text" rows="2" maxlength="500" placeholder="${tx('msg')}"></textarea><button class="btn btn--dark" type="submit">${tx('send')}</button></form></div></article>`}).join('');
   document.querySelectorAll('[data-like]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await toggleLike(b.dataset.like);const y=window.scrollY;await render(true);window.scrollTo({top:y})}catch(er){console.error(er);toast('error','error');b.disabled=false}});
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const f=document.querySelector('[data-form="'+b.dataset.rp+'"]');f.hidden=!f.hidden});
@@ -1197,6 +1199,23 @@ const draw=()=>{const b=box();if(!b)return;if(!uid||!list.length){b.innerHTML=''
 const tick=()=>{const D=window.MRVN&&MRVN.DB;if(!D||D.isDemo||!D.firestore)return;const u=MRVN.Auth&&MRVN.Auth.current&&MRVN.Auth.current.uid||null;if(u===uid)return;uid=u;if(unsub){unsub();unsub=null}list=[];draw();
   if(uid)unsub=D.firestore.collection('post_replies').where('userId','==',uid).onSnapshot(s=>{list=s.docs.map(d=>({...d.data(),id:d.id}));draw()},e=>console.warn('my comments',e.code))};
 setInterval(tick,1500);window.addEventListener('hashchange',()=>setTimeout(draw,300));setInterval(()=>{if(/^#\/?posts/.test(location.hash)&&!document.getElementById('my-comments'))draw()},1500)})();
+
+
+/* دخول العملاء بجوجل */
+(()=>{const A=()=>(document.documentElement.lang||'ar')!=='en';
+const finish=async user=>{const D=MRVN.DB;let p=null;try{p=await D.getUser(user.uid)}catch(e){}
+  if(!p){const rec={name:user.displayName||'',email:user.email||'',phone:'',role:'customer',createdAt:new Date().toISOString()};await D.upsertUser(user.uid,rec);p=rec}
+  MRVN.Auth.current={uid:user.uid,email:user.email,name:p.name||user.displayName||'',phone:p.phone||'',role:p.role||'customer'}};
+const T=(m,k)=>MRVN.toast(m,k);const done=()=>{T(A()?'تم الدخول بجوجل':'Signed in','success');let n='#/account';try{const v=sessionStorage.getItem('mrvn_next');if(v==='#/checkout'){n=v;sessionStorage.removeItem('mrvn_next')}}catch(e){}window.__rep=true;location.replace(n)};
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gsignin]');if(!b)return;e.preventDefault();
+  const D=MRVN.DB;if(D.isDemo||!D.auth){T(A()?'الدخول بجوجل يحتاج Firebase':'Needs Firebase','error');return}
+  const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});b.disabled=true;
+  try{const r=await D.auth.signInWithPopup(pr);await finish(r.user);done()}
+  catch(er){console.error(er);const c=er.code||'';
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await D.auth.signInWithRedirect(pr);return}catch(e2){console.error(e2)}}
+    if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')T(c==='auth/unauthorized-domain'?(A()?'الدومين مش مضاف في Firebase':'Domain not authorized'):c==='auth/operation-not-allowed'?(A()?'دخول جوجل مش مفعّل في Firebase':'Google sign-in not enabled'):(A()?'تعذر الدخول بجوجل':'Google sign-in failed')+' '+c,'error')}
+  b.disabled=false});
+(async()=>{try{for(let i=0;i<80&&!(window.MRVN&&MRVN.DB&&(MRVN.DB.isDemo||MRVN.DB.auth));i++)await new Promise(r=>setTimeout(r,100));const D=MRVN.DB;if(D.isDemo||!D.auth)return;const r=await D.auth.getRedirectResult();if(r&&r.user){await finish(r.user);done()}}catch(e){console.warn('redirect result',e.code)}})()})();
 const SECT={cats:'home.cats',new:'home.new',offer:'home.offer.title',best:'home.best',split:'home.men.title',kids:'home.kids'};
 function applyContent(set){const M=window.MRVN;if(!M)return;const c=set.content||{};['ar','en'].forEach(l=>Object.entries(c[l]||{}).forEach(([k,v])=>{if(v&&M.I18N[l])M.I18N[l][k]=v}));
   const hide=set.hide||[];Object.entries(SECT).forEach(([id,key])=>{const el=document.querySelector('[data-i18n="'+key+'"]');const sec=el&&el.closest('section');if(sec)sec.style.display=hide.includes(id)?'none':''});
