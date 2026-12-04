@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v27 -->
+<head><!-- MRVN store v28 -->
 <meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -787,27 +787,119 @@ document.addEventListener("keydown", function(e) {
 <!-- =========== FIREBASE SDK =========== -->
 
 <script>(function() {
-  var N = ["app", "auth", "firestore", "storage"], c = 0, st = false, to;
-  function go() {
-    if (st) return;
-    st = true;
-    clearTimeout(to);
+  var V = "10.12.2";
+  var S = [
+    function(n) {
+      return "https://www.gstatic.com/firebasejs/" + V + "/firebase-" + n + "-compat.js";
+    },
+    function(n) {
+      return "https://cdn.jsdelivr.net/npm/firebase@" + V + "/firebase-" + n + "-compat.js";
+    },
+    function(n) {
+      return "https://cdnjs.cloudflare.com/ajax/libs/firebase/" + V + "/firebase-" + n + "-compat.js";
+    },
+    function(n) {
+      return "https://unpkg.com/firebase@" + V + "/firebase-" + n + "-compat.js";
+    }
+  ];
+  var started = false, loading = false, dl, demoOk = /[?&]demo=1/.test(location.search);
+  function ok(n) {
+    var f = window.firebase;
+    if (!f) return false;
+    return n === "app" ? !!f.initializeApp : n === "auth" ? !!f.auth : n === "firestore" ? !!f.firestore : !!f.storage;
+  }
+  function load(n, k, cb) {
+    if (ok(n)) return cb(true);
+    if (k >= S.length) return cb(false);
+    var sc = document.createElement("script"), done = false;
+    sc.src = S[k](n);
+    var t = setTimeout(function() {
+      fin(false);
+    }, n === "app" ? 1e4 : 25e3);
+    function fin(g) {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      if (g && ok(n)) cb(true);
+      else {
+        try {
+          sc.parentNode && sc.parentNode.removeChild(sc);
+        } catch (e) {
+        }
+        load(n, k + 1, cb);
+      }
+    }
+    sc.onload = function() {
+      fin(true);
+    };
+    sc.onerror = function() {
+      fin(false);
+    };
+    document.head.appendChild(sc);
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    clearTimeout(dl);
+    hideErr();
     if (window.__startApp) window.__startApp();
     else window.__goReady = true;
   }
-  to = setTimeout(go, 8e3);
-  function dn() {
-    c++;
-    if (c >= N.length) go();
+  function hideErr() {
+    var e = document.getElementById("net-err");
+    if (e) e.parentNode.removeChild(e);
   }
-  N.forEach(function(n) {
-    var sc = document.createElement("script");
-    sc.async = false;
-    sc.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + n + "-compat.js";
-    sc.onload = dn;
-    sc.onerror = dn;
-    document.head.appendChild(sc);
+  function showErr() {
+    if (started || document.getElementById("net-err")) return;
+    var sp = document.getElementById("splash");
+    if (sp) sp.style.display = "none";
+    var d = document.createElement("div");
+    d.id = "net-err";
+    d.setAttribute("dir", "rtl");
+    d.style.cssText = "position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;background:#fff;color:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;font:600 18px/1.6 Tajawal,system-ui,sans-serif";
+    d.innerHTML = '<div>تعذر الاتصال، تأكد من الإنترنت</div><button id="net-retry" type="button" style="padding:12px 28px;background:#0a0a0a;color:#fff;border:0;border-radius:10px;font:700 16px Tajawal,system-ui,sans-serif">إعادة المحاولة</button>';
+    (document.body || document.documentElement).appendChild(d);
+    document.getElementById("net-retry").onclick = function() {
+      hideErr();
+      var s2 = document.getElementById("splash");
+      if (s2) s2.style.display = "";
+      run();
+    };
+  }
+  function fail() {
+    loading = false;
+    if (started) return;
+    if (demoOk) return start();
+    showErr();
+  }
+  function run() {
+    if (loading || started) return;
+    loading = true;
+    clearTimeout(dl);
+    dl = setTimeout(function() {
+      if (!started) {
+        if (demoOk) start();
+        else showErr();
+      }
+    }, 25e3);
+    load("app", 0, function(a) {
+      if (!a) return fail();
+      var left = 3, bad = false;
+      ["auth", "firestore", "storage"].forEach(function(n) {
+        load(n, 0, function(g) {
+          if (!g && n !== "storage") bad = true;
+          if (--left === 0) {
+            loading = false;
+            bad ? fail() : start();
+          }
+        });
+      });
+    });
+  }
+  window.addEventListener("online", function() {
+    if (!started && !loading) run();
   });
+  run();
 })();
 </script>
 <script>window.MRVN_FIREBASE_CONFIG = /* ======= ضع إعدادات Firebase هنا (نفس القيم في index.html و admin.html) ======= */
