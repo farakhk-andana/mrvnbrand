@@ -831,6 +831,7 @@ seedDemo(){if(Store.get('products',null)==null)Store.set('products',DEMO_PRODUCT
 async listProducts(){if(this.isDemo)return Store.get('products',[]);const s=await this.firestore.collection('products').orderBy('createdAt','desc').get();return s.docs.map(d=>({id:d.id,...d.data()}))},
 async getProduct(id){if(this.isDemo)return (Store.get('products',[])).find(p=>p.id===id)||null;const d=await this.firestore.collection('products').doc(id).get();return d.exists?{id:d.id,...d.data()}:null},
 async listCategories(){if(this.isDemo)return Store.get('categories',[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));const s=await this.firestore.collection('categories').orderBy('order','asc').get();return s.docs.map(d=>({id:d.id,...d.data()}))},
+async listAreas(){if(this.isDemo)return Store.get('delivery_areas',[]).filter(a=>a.active!==false);try{const s=await this.firestore.collection('delivery_areas').get();return s.docs.map(d=>({...d.data(),id:d.id})).filter(a=>a.active!==false&&a.name).sort((a,b)=>(a.order||0)-(b.order||0)||String(a.name).localeCompare(String(b.name),'ar'))}catch(e){console.warn('areas',e.code);return[]}},
 async getCoupon(code){if(this.isDemo){const list=Store.get('coupons',[]);return list.find(c=>c.code&&c.code.toUpperCase()===code.toUpperCase()&&c.active)||null}const s=await this.firestore.collection('coupons').where('code','==',code.toUpperCase()).where('active','==',true).limit(1).get();if(s.empty)return null;const d=s.docs[0];return{id:d.id,...d.data()}},
 async createOrder(order){if(this.isDemo){const orders=Store.get('orders',[]);orders.push(order);Store.set('orders',orders);return order}order=JSON.parse(JSON.stringify(order));const ref=await this.firestore.collection('orders').add(order);return{...order,id:ref.id}},
 async listOrdersByUser(userId){if(this.isDemo)return Store.get('orders',[]).filter(o=>o.userId===userId);const s=await this.firestore.collection('orders').where('userId','==',userId).get();return s.docs.map(d=>({...d.data(),id:d.id,orderNo:d.data().id})).sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0))},
@@ -848,14 +849,14 @@ async logout(){if(DB.isDemo){this.current=null;Store.remove('session');return}aw
 isLoggedIn(){return!!this.current}};
 
 /* STATE */
-const State={cart:Store.get('cart',[]),wishlist:Store.get('wishlist',[]),coupon:Store.get('coupon',null),products:[],categories:[],filters:{minPrice:null,maxPrice:null,sizes:[],colors:[],categories:[]}};
+const State={areas:[],areaName:'',cart:Store.get('cart',[]),wishlist:Store.get('wishlist',[]),coupon:Store.get('coupon',null),products:[],categories:[],filters:{minPrice:null,maxPrice:null,sizes:[],colors:[],categories:[]}};
 const saveCart=()=>Store.set('cart',State.cart);
 const saveWishlist=()=>Store.set('wishlist',State.wishlist);
 const saveCoupon=()=>Store.set('coupon',State.coupon);
 const cartCount=()=>State.cart.reduce((s,i)=>s+i.qty,0);
 const getCartDetail=()=>State.cart.map(line=>{const p=State.products.find(x=>x.id===line.id);if(!p)return null;return{...line,product:p,lineTotal:p.price*line.qty}}).filter(Boolean);
 const cartSubtotal=()=>getCartDetail().reduce((s,l)=>s+l.lineTotal,0);
-const cartShipping=()=>{const sub=cartSubtotal();if(sub<=0)return 0;if(sub>=MRVN_SHOP_INFO.freeShippingOver)return 0;return MRVN_SHOP_INFO.shippingFlat};
+const cartShipping=()=>{const sub=cartSubtotal();if(sub<=0)return 0;const fo=Number(MRVN_SHOP_INFO.freeShippingOver)||0;if(fo>0&&sub>=fo)return 0;const A=State.areas||[],sel=State.areaName&&A.find(a=>a.name===State.areaName);if(sel)return Number(sel.fee)||0;return Number(MRVN_SHOP_INFO.shippingFlat)||0};
 const couponDiscount=sub=>{if(!State.coupon)return 0;if(State.coupon.type==='percent')return Math.round(sub*State.coupon.value/100);return Math.min(sub,State.coupon.value||0)};
 const cartTotal=()=>{const sub=cartSubtotal();return Math.max(0,sub+cartShipping()-couponDiscount(sub))};
 const addToCart=(id,color,size,qty=1)=>{const idx=State.cart.findIndex(l=>l.id===id&&l.color===color&&l.size===size);if(idx>=0)State.cart[idx].qty+=qty;else State.cart.push({id,color,size,qty});saveCart();updateBadges();toast(t('msg.cart.added'),'success')};
@@ -973,7 +974,12 @@ const takeNext=()=>{let n='#/account';try{const v=sessionStorage.getItem('mrvn_n
 const needLogin=()=>{if(Auth.isLoggedIn())return false;try{sessionStorage.setItem('mrvn_next','#/checkout')}catch(e){}toast(L2('سجّل الدخول أو أنشئ حساب لإتمام الطلب','Sign in or create an account to place your order'),'error');window.__rep=true;location.replace('#/login');return true};
 const renderCheckout=()=>{if(needLogin())return;const gov=$('#co-gov');if(gov&&!gov.options.length){gov.innerHTML=`<option value="">—</option>`+GOVS.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}
 if(Auth.current){const n=$('#co-name'),p=$('#co-phone');if(n&&!n.value)n.value=Auth.current.name||'';if(p&&!p.value)p.value=Auth.current.phone||''}
-const sub=cartSubtotal();const ship=cartShipping();$('#co-subtotal').textContent=money(sub);$('#co-shipping').textContent=ship===0?(lang()==='ar'?'مجاني':'Free'):money(ship);$('#co-total').textContent=money(cartTotal())};
+const coTotals=()=>{const sub=cartSubtotal();const ship=cartShipping();$('#co-subtotal').textContent=money(sub);$('#co-shipping').textContent=ship===0?(lang()==='ar'?'مجاني':'Free'):money(ship);$('#co-total').textContent=money(cartTotal())};coTotals();setupAreas(coTotals)};
+const setupAreas=async cb=>{try{State.areas=await DB.listAreas()}catch(e){State.areas=[]}let el=$('#co-area');if(!el)return;const A=State.areas;
+  if(!A.length){State.areaName='';if(el.tagName==='SELECT'){const i=document.createElement('input');i.id='co-area';i.name='area';i.type='text';i.required=true;el.replaceWith(i)}cb&&cb();return}
+  if(el.tagName!=='SELECT'){const sl=document.createElement('select');sl.id='co-area';sl.name='area';sl.required=true;el.replaceWith(sl);el=sl;el.onchange=()=>{State.areaName=el.value;try{Store.set('area',el.value)}catch(e){}cb&&cb();try{renderCart&&0}catch(e){}}}
+  const prev=State.areaName||Store.get('area','');el.innerHTML='<option value="">'+esc(L2('اختر منطقة التوصيل','Choose delivery area'))+'</option>'+A.map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+' — '+esc(money(Number(a.fee)||0))+'</option>').join('');
+  if(prev&&A.some(a=>a.name===prev)){el.value=prev;State.areaName=prev}else State.areaName='';cb&&cb()};
 
 const statusLabel=s=>t('order.status.'+s,s);
 const renderOrders=async()=>{const host=$('#orders-list');const empty=$('#orders-empty');if(!host)return;
