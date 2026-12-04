@@ -1157,7 +1157,11 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         console.warn("verify mail", e);
       }
       const user = { email, name, phone, role: "customer", createdAt: nowISO() };
-      await DB.upsertUser(cred.user.uid, user);
+      try {
+        await DB.upsertUser(cred.user.uid, user);
+      } catch (e) {
+        console.warn("profile save failed", e.code, e.message);
+      }
       this.current = { uid: cred.user.uid, ...user };
       return this.current;
     },
@@ -1171,7 +1175,12 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         return this.current;
       }
       const cred = await DB.auth.signInWithEmailAndPassword(email, password);
-      const profile = await DB.getUser(cred.user.uid);
+      let profile = null;
+      try {
+        profile = await DB.getUser(cred.user.uid);
+      } catch (e) {
+        console.warn("profile read failed", e.code, e.message);
+      }
       this.current = { uid: cred.user.uid, email: cred.user.email, name: (profile == null ? void 0 : profile.name) || "", phone: (profile == null ? void 0 : profile.phone) || "", role: (profile == null ? void 0 : profile.role) || "customer", verified: !!(profile == null ? void 0 : profile.verified) };
       return this.current;
     },
@@ -2174,7 +2183,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         goNext();
       } catch (err) {
         console.error(err);
-        toast(err.message || t("msg.auth.bad"), "error");
+        toast((err.code === "auth/network-request-failed" ? t("msg.error") : t("msg.auth.bad")) + (err.code ? " [" + err.code + "]" : ""), "error");
       }
     });
     (_j = $("#register-form")) == null ? void 0 : _j.addEventListener("submit", async (e) => {
@@ -2195,7 +2204,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         goNext();
       } catch (err) {
         console.error(err);
-        toast(err.message || t("msg.error"), "error");
+        toast((err.message || t("msg.error")) + (err.code ? " [" + err.code + "]" : ""), "error");
       }
     });
     (_k = $("#btn-logout")) == null ? void 0 : _k.addEventListener("click", async () => {
