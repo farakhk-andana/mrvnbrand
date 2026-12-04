@@ -350,8 +350,41 @@ window.editPost=id=>{const p=C.posts.find(x=>x.id===id);
 /* التعليقات */
 V.replies=async()=>{await load('post_replies','posts','reply_contacts');
   const pt=id=>(C.posts.find(p=>p.id===id)?.text||'').slice(0,40);const ct=id=>C.reply_contacts.find(c=>c.replyId===id);
-  return head('التعليقات على المنشورات','<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','الرد','الموبايل','المنشور','التاريخ',''],byDate(C.post_replies).map(r=>{const c=ct(r.id);return `<tr><td>${esc(r.name)}</td><td style="min-width:200px">${esc(r.text)}</td><td>${c?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.phone).replace(/\D/g,''))}">واتساب</a>`:'—'}</td><td><small>${esc(pt(r.postId))}</small></td><td>${fdate(r.createdAt)}</td><td><button class="btn d s" onclick="delRep('${esc(r.id)}')">حذف</button></td></tr>`}))};
+  return head('التعليقات على المنشورات','<input placeholder="بحث..." oninput="flt(this)">')+tbl(['الاسم','الرد','الموبايل','المنشور','التاريخ',''],byDate(C.post_replies).map(r=>{const c=ct(r.id);return `<tr><td>${esc(r.name)}</td><td style="min-width:200px">${esc(r.text)}${r.ownerReply&&r.ownerReply.text?`<div style="margin-top:6px;padding:6px 8px;border-inline-start:3px solid #1d88e0;background:#f3f8fd"><small>ردك:</small> ${esc(r.ownerReply.text)}</div>`:''}</td><td>${c?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.phone).replace(/\D/g,''))}">واتساب</a>`:'—'}</td><td><small>${esc(pt(r.postId))}</small></td><td>${fdate(r.createdAt)}</td><td><button class="btn g s" onclick="ownerRep('${esc(r.id)}')">${r.ownerReply&&r.ownerReply.text?'تعديل الرد':'رد'}</button> <button class="btn d s" onclick="delRep('${esc(r.id)}')">حذف</button></td></tr>`}))};
+window.ownerRep=id=>{const r=C.post_replies.find(x=>x.id===id);if(!r)return;form('الرد على '+r.name,[{k:'text',l:'ردك (يظهر تحت التعليق بشارة التوثيق، اتركه فاضي لحذف الرد)',t:'textarea',w:1}],{text:r.ownerReply?.text||''},async o=>{const n={...r};if(o.text)n.ownerReply={text:o.text.slice(0,500),createdAt:new Date().toISOString()};else delete n.ownerReply;await DB.save('post_replies',n)})};
 window.delRep=async id=>{if(!confirm('حذف الرد؟'))return;await DB.del('post_replies',id);for(const c of (C.reply_contacts||[]).filter(c=>c.replyId===id))await DB.del('reply_contacts',c.id);go();toast('تم الحذف')};
+
+/* ===== فحص حي حقيقي ===== */
+window.runSec=async()=>{const box=$('#secrun');if(!box)return;const rows=[];let n=0;
+  const draw=(fin)=>{const bad=rows.filter(r=>r[0]==='fail').length,w=rows.filter(r=>r[0]==='warn').length;
+    box.innerHTML=`<b>الفحص الحي: ${fin?(bad?`<span class="warn">${bad} فشل</span>`:'<span class="okc">لا يوجد فشل</span>')+(w?` · ${w} تنبيه`:''):'جارٍ...'}</b>`+rows.map(r=>`<div class="chk"><span class="${r[0]==='ok'?'okc':'warn'}">${r[0]==='ok'?'✓':r[0]==='warn'?'!':'✗'}</span><span>${esc(r[1])}</span></div>`).join('')+(fin?`<div style="margin-top:12px;line-height:1.9;color:var(--mut)"><b>اللي صفحة ثابتة مش تقدر تفحصه:</b> هل نسخة القواعد المنشورة هي نفس الملف عندك (راجعها في Firebase > Firestore > Rules)، الدومينات المسموحة (Authentication > Settings > Authorized domains)، تفعيل طرق الدخول (Authentication > Sign-in method)، تفعيل 2FA على GitHub، وأسرار الـ Worker. دول لازم تتأكد منهم من لوحة Firebase وGitHub بنفسك.</div>`:'')};
+  const add=(st,t)=>{rows.push([st,t]);draw(false)};
+  draw(false);
+  if(DEMO){add('fail','الصفحة على وضع تجريبي (مفيش Firebase).');draw(true);return}
+  add(location.protocol==='https:'?'ok':'fail','الصفحة مفتوحة على '+location.protocol+'//'+location.host+(location.protocol==='https:'?'':' (لازم https)'));
+  add(CFG&&CFG.apiKey&&CFG.projectId&&CFG.appId?'ok':'fail','إعدادات Firebase موجودة (apiKey وprojectId وappId)');
+  add(OWNER_EMAIL&&OWNER_EMAIL===OWNER_EMAIL.toLowerCase()?'ok':'fail','OWNER_EMAIL مكتوب بحروف صغيرة: '+(OWNER_EMAIL||'فاضي'));
+  const u=au.currentUser;
+  add(u?'ok':'fail','في مستخدم داخل: '+(u?u.email:'لا'));
+  if(u){add(u.emailVerified?'ok':'fail','إيميل المستخدم مؤكد (القواعد تشترط ذلك للمالك)');
+    add(ME.role==='owner'?'ok':'warn','دورك الحالي: '+(ME.role==='owner'?'مالك':'موظف (بعض الفحوصات تتخطى)'));
+    add(u.providerData.some(p=>p.providerId==='google.com')?'ok':'warn','الدخول بجوجل شغال لهذا الحساب')}
+  // قراءة بصلاحيتك
+  const mine=['settings','products','categories','coupons','posts','post_replies','orders','users','issues','contact_messages','staff','logs'];
+  for(const c of mine){try{await fs.collection(c).limit(1).get();add('ok','قراءة '+c+' بحسابك: مسموحة')}catch(e){add(ME.role==='owner'?'fail':'warn','قراءة '+c+' بحسابك مرفوضة ('+(e.code||'?')+')'+(ME.role==='owner'?'. القواعد المنشورة غالبا قديمة أو ناقصة.':''))}}
+  if(ME.role==='owner'){try{const r=fs.collection('settings').doc('_selftest');await r.set({t:Date.now()});await r.delete();add('ok','كتابة وحذف تجريبي في settings: ناجح (المالك)')}catch(e){add('fail','كتابة المالك في settings مرفوضة ('+(e.code||'?')+')')}}
+  // اختبار زائر مجهول عبر REST (بدون تسجيل دخول)
+  const base='https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/';
+  const k='?key='+encodeURIComponent(CFG.apiKey);
+  for(const c of ['orders','users','staff','logs','issues','contact_messages']){try{const r=await fetch(base+c+k+'&pageSize=1');add(r.status===403?'ok':'fail','زائر مجهول يقرأ '+c+': '+(r.status===403?'مرفوض (صح)':'غير مرفوض (HTTP '+r.status+') خطر'))}catch(e){add('warn','تعذّر اختبار '+c+' من المتصفح: '+e.message)}}
+  for(const c of ['products','categories','settings','posts']){try{const r=await fetch(base+c+k+'&pageSize=1');add(r.status===200?'ok':'warn','زائر مجهول يقرأ '+c+': HTTP '+r.status+(r.status===200?' (متوقع، عام)':' (المتجر محتاج قراءتها)'))}catch(e){add('warn','تعذّر اختبار '+c)}}
+  for(const c of ['products','coupons','settings','staff']){try{const r=await fetch(base+c+'/_selftest'+k,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{x:{stringValue:'1'}}})});
+    if(r.status===403)add('ok','زائر مجهول يكتب في '+c+': مرفوض (صح)');else{add('fail','زائر مجهول قدر يكتب في '+c+' (HTTP '+r.status+'). القواعد مفتوحة!');try{await fs.collection(c).doc('_selftest').delete()}catch(e){}}}catch(e){add('warn','تعذّر اختبار الكتابة في '+c)}}
+  // الموظفين
+  if(ME.role==='owner'){try{const s=await fs.collection('staff').get();const act=s.docs.filter(d=>d.data().active===true);add(act.length?'ok':'ok','الموظفين: '+s.size+' (نشط '+act.length+')');
+    act.forEach(d=>{const p=d.data().perms||{};const all=['orders','products','posts','messages','customers'].every(x=>p[x]);if(all)add('warn','الموظف '+(d.data().email||d.id)+' عنده كل الصلاحيات تقريبا. راجعها.')})}catch(e){add('warn','تعذّر قراءة الموظفين')}}
+  const fl=S.get('failed_logins',[]).filter(x=>Date.now()-new Date(x)<864e5);add(fl.length>=5?'warn':'ok','محاولات دخول فاشلة آخر 24 ساعة: '+fl.length);
+  draw(true)};
 V.security=async()=>{await load('orders','users','post_replies','logs');
   const sets=await DB.getSet();const now=Date.now(),H=36e5;const issues=[],oks=[];
   const add=(bad,t)=>(bad?issues:oks).push(t);
@@ -365,7 +398,7 @@ V.security=async()=>{await load('orders','users','post_replies','logs');
   const fl=S.get('failed_logins',[]).filter(x=>now-new Date(x)<24*H);add(fl.length>=5,'محاولات دخول فاشلة في آخر 24 ساعة: '+fl.length);
   add(!sets.whatsapp,'رقم واتساب المتجر مش مكتوب في الإعدادات.');
   const logs=byDate(C.logs).slice(0,40);
-  return head('الحماية والتنبيهات','<button class="btn" onclick="go();toast(\'تم الفحص\')">فحص دلوقتي</button>')+
+  return head('الحماية والتنبيهات','<button class="btn" onclick="runSec()">فحص دلوقتي</button>')+`<div id="secrun" class="card" style="padding:16px;margin-bottom:14px"><b>الفحص الحي</b><div style="color:var(--mut);margin-top:6px">اضغط "فحص دلوقتي" لتشغيل فحص حقيقي على الإعدادات والقواعد.</div></div>`+
   `<div class="card" style="padding:16px;margin-bottom:14px"><b>نتيجة الفحص: ${issues.length?`<span class="warn">${issues.length} تنبيه</span>`:'<span class="okc">كله سليم</span>'}</b>
   ${issues.map(t=>`<div class="chk"><span class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg></span><span>${esc(t)}</span></div>`).join('')}${oks.length?`<div class="chk"><span class="okc">✓</span><span>${oks.length} فحص تمام</span></div>`:''}</div>
   <div class="card" style="padding:16px;margin-bottom:14px;line-height:1.9"><b>الحماية الحقيقية دي بتيجي منين؟</b><br>قواعد Firebase (ملف firestore.rules) هي اللي بتمنع أي حد يكتب أو يقرأ اللي مش مسموح. الصفحة دي بتفحص وبتنبّه وقت ما تفتحها، ومش بتشتغل 24 ساعة لوحدها. للتنبيه التلقائي على تليجرام استخدم الـ Worker الاختياري (ملف worker).<br>الدخول: بعد 5 محاولات غلط بيتقفل المتصفح 5 دقائق (حماية خفيفة على الجهاز ده بس).</div>
