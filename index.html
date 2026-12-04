@@ -627,6 +627,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <div class="form__group"><label for="rp-msg" data-i18n="set.rmsg">المشكلة</label><textarea id="rp-msg" name="message" rows="5" maxlength="1000" required></textarea></div>
       <button type="submit" class="btn btn--dark btn--block" data-i18n="contact.send">إرسال</button>
     </form>
+    <div class="my-issues" style="margin-top:22px"></div>
   </section>
 
   <!-- ORDERS -->
@@ -672,6 +673,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <div class="form__group form__group--full"><label data-i18n="contact.message">رسالتك</label><textarea name="message" rows="4" required></textarea></div>
       <button class="btn btn--dark" type="submit" data-i18n="contact.send">إرسال</button>
     </form>
+    <div class="my-issues" style="margin-top:22px"></div>
     <div class="contact-info">
       <p><strong data-i18n="contact.whatsapp">واتساب:</strong> <a id="shop-whatsapp" href="#">—</a></p>
       <p><strong data-i18n="contact.email">البريد:</strong> <a id="shop-email" href="#">—</a></p>
@@ -1061,7 +1063,7 @@ $('#login-form')?.addEventListener('submit',async e=>{e.preventDefault();const f
 $('#register-form')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const name=f.name.value.trim(),email=f.email.value.trim(),phone=f.phone.value.trim(),password=f.password.value;if(!validators.email(email)){toast(L2('اكتب إيميل حقيقي (مثال: name@gmail.com). الإيميلات المؤقتة أو الوهمية مرفوضة','Enter a real email. Fake or disposable emails are rejected'),'error');return}if(!validators.minLen(name,2)||!validators.email(email)||!validators.phone(phone)||!validators.minLen(password,6)){toast(t('msg.form.invalid'),'error');return}try{await Auth.register({name,email,phone,password});toast(t('auth.register')+' ✓','success');goNext()}catch(err){console.error(err);toast(err.message||t('msg.error'),'error')}});
 $('#btn-logout')?.addEventListener('click',async()=>{await Auth.logout();toast(t('account.logout'));location.hash='#/home'});
 $('#profile-form')?.addEventListener('submit',async e=>{e.preventDefault();if(!Auth.isLoggedIn())return;const f=e.currentTarget;const name=f.name.value.trim(),phone=f.phone.value.trim(),address=f.address.value.trim();if(!validators.minLen(name,2)||!validators.phone(phone)){toast(t('msg.form.invalid'),'error');return}try{await DB.upsertUser(Auth.current.uid,{name,phone,address,email:Auth.current.email});Auth.current.name=name;Auth.current.phone=phone;if(DB.isDemo)Store.set('session',Auth.current);toast(t('common.save')+' ✓','success')}catch(err){console.error(err);toast(t('msg.error'),'error')}});
-$('#contact-form')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const name=f.name.value.trim(),email=f.email.value.trim(),message=f.message.value.trim();if(!name||!validators.email(email)||!message){toast(validators.email(email)?t('msg.form.invalid'):L2('اكتب إيميل حقيقي','Enter a real email'),'error');return}try{await DB.saveContact({name,email,message,createdAt:nowISO()});f.reset();toast(t('contact.send')+' ✓','success')}catch(err){console.error(err);toast(t('msg.error'),'error')}});
+$('#contact-form')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;const name=f.name.value.trim(),email=f.email.value.trim(),message=f.message.value.trim();if(!name||!validators.email(email)||!message){toast(validators.email(email)?t('msg.form.invalid'):L2('اكتب إيميل حقيقي','Enter a real email'),'error');return}try{const rec={name:name.slice(0,100),email:email.slice(0,150),message:message.slice(0,1000),kind:'contact',status:'new',createdAt:nowISO()};const cu=window.MRVN?.Auth?.current;if(cu&&cu.uid)rec.userId=cu.uid;if(DB.isDemo){const l=Store.get('issues',[]);l.push({...rec,id:'is'+Date.now().toString(36)});Store.set('issues',l)}else await DB.firestore.collection('issues').add(rec);f.reset();toast(t('contact.send')+' ✓','success')}catch(err){console.error(err);toast(t('msg.error'),'error')}});
 $('#st-lang')?.addEventListener('click',()=>setLang(document.body.dataset.lang==='ar'?'en':'ar'));
 $('#st-notif')?.addEventListener('click',async()=>{const on=!Store.get('notif',false);if(on&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}Store.set('notif',on);renderAccount();toast(on?t('set.on'):t('set.off'))});
 window.addEventListener('hashchange',navigate)};
@@ -1171,6 +1173,20 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='report-
     localStorage.setItem('mrvn_last_report',String(Date.now()));f.message.value='';toast(MRVN.t('set.rsent'));location.hash='#/account'}
   catch(er){console.error(er);toast('error','error')}},false);
 window.addEventListener('hashchange',()=>setTimeout(()=>{if(!/^#\/?report/.test(location.hash))return;const f=document.getElementById('report-form'),u=window.MRVN?.Auth?.current;if(f&&u){if(!f.name.value)f.name.value=u.name||'';const ph=document.getElementById('rp-phone');if(ph&&!ph.value&&u.phone){ph.value=u.phone;ph.dispatchEvent(new Event('input'))}}},250));
+
+/* بلاغاتي: تحديث لحظي + حالة "تم الحل" + حذف */
+(()=>{let uid=null,unsub=null,list=[];
+const ar=()=>(document.documentElement.lang||'ar')!=='en';
+const draw=()=>{document.querySelectorAll('.my-issues').forEach(el=>{
+  if(!uid||!list.length){el.innerHTML='';return}
+  const A=ar();
+  el.innerHTML='<h3 style="margin:0 0 10px">'+(A?'بلاغاتي ورسائلي':'My reports')+'</h3>'+list.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).map(i=>{const ok=i.status==='resolved';
+   return '<div style="border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px"><div style="white-space:pre-wrap;word-break:break-word">'+esc(i.message)+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px"><span style="font-weight:700;color:'+(ok?'#16803c':'#b7791f')+'">'+(ok?(A?'تم الحل':'Solved'):(A?'قيد المراجعة':'In review'))+'</span><button type="button" data-delissue="'+esc(i.id)+'" style="background:none;border:1px solid #c81e1e;color:#c81e1e;border-radius:8px;padding:4px 12px;cursor:pointer">'+(A?'حذف':'Delete')+'</button></div></div>'}).join('')});
+  document.querySelectorAll('[data-delissue]').forEach(b=>b.onclick=async()=>{if(!confirm(ar()?'حذف البلاغ؟':'Delete this report?'))return;try{await MRVN.DB.firestore.collection('issues').doc(b.dataset.delissue).delete()}catch(e){console.error(e);MRVN.toast('error','error')}})};
+const tick=async()=>{const D=window.MRVN&&MRVN.DB;if(!D||D.isDemo||!D.firestore)return;const u=MRVN.Auth&&MRVN.Auth.current&&MRVN.Auth.current.uid||null;if(u===uid)return;
+  uid=u;if(unsub){unsub();unsub=null}list=[];draw();
+  if(uid)unsub=D.firestore.collection('issues').where('userId','==',uid).onSnapshot(s=>{list=s.docs.map(d=>({...d.data(),id:d.id}));draw()},e=>console.warn('my issues',e.code))};
+setInterval(tick,1500);window.addEventListener('hashchange',()=>setTimeout(draw,200));})();
 const SECT={cats:'home.cats',new:'home.new',offer:'home.offer.title',best:'home.best',split:'home.men.title',kids:'home.kids'};
 function applyContent(set){const M=window.MRVN;if(!M)return;const c=set.content||{};['ar','en'].forEach(l=>Object.entries(c[l]||{}).forEach(([k,v])=>{if(v&&M.I18N[l])M.I18N[l][k]=v}));
   const hide=set.hide||[];Object.entries(SECT).forEach(([id,key])=>{const el=document.querySelector('[data-i18n="'+key+'"]');const sec=el&&el.closest('section');if(sec)sec.style.display=hide.includes(id)?'none':''});
