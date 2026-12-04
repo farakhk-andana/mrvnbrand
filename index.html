@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v23 -->
+<head><!-- MRVN store v25 -->
 <meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -891,7 +891,8 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       el.setAttribute("placeholder", lg === "ar" ? k : STATIC_TR[k][lg] || STATIC_TR[k].en);
     });
   };
-  console.info("MRVN store v23");
+  console.info("MRVN store v25");
+  const LANGS = [["ar", "العربية", "Arabic"], ["en", "English", "English"], ["es", "Español", "Spanish"], ["de", "Deutsch", "German"], ["fr", "Français", "French"], ["tr", "Türkçe", "Turkish"]];
   const applyI18n = () => {
     try {
       trStatic();
@@ -2017,7 +2018,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       }
     } catch (e) {
       console.error("[MRVN] route error:", e);
-      toast(t("msg.error"), "error");
+      if (!(window.__quietUntil && Date.now() < window.__quietUntil)) toast(t("msg.error"), "error");
     }
     try {
       trStatic();
@@ -2229,13 +2230,24 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         toast(t("msg.form.invalid"), "error");
         return;
       }
+      if (f.__busy) return;
+      f.__busy = true;
+      let ok = false;
       try {
         await Auth.login({ email, password });
-        toast(t("account.login") + " ✓", "success");
-        goNext();
+        ok = true;
       } catch (err) {
         console.error(err);
+        f.__busy = false;
         toast(err.code === "auth/network-request-failed" ? t("msg.error") : t("msg.auth.bad"), "error");
+        return;
+      }
+      window.__quietUntil = Date.now() + 5e3;
+      toast(t("account.login") + " ✓", "success");
+      try {
+        goNext();
+      } catch (er) {
+        console.warn(er);
       }
     });
     (_j = $("#register-form")) == null ? void 0 : _j.addEventListener("submit", async (e) => {
@@ -2250,13 +2262,22 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         toast(t("msg.form.invalid"), "error");
         return;
       }
+      if (f.__busy) return;
+      f.__busy = true;
       try {
         await Auth.register({ name, email, phone, password });
-        toast(t("auth.register") + " ✓", "success");
-        goNext();
       } catch (err) {
         console.error(err);
+        f.__busy = false;
         toast(err && err.code === "auth/email-already-in-use" ? t("msg.auth.exists") : t("msg.error"), "error");
+        return;
+      }
+      window.__quietUntil = Date.now() + 5e3;
+      toast(t("auth.register") + " ✓", "success");
+      try {
+        goNext();
+      } catch (er) {
+        console.warn(er);
       }
     });
     (_k = $("#btn-logout")) == null ? void 0 : _k.addEventListener("click", async () => {
@@ -2309,35 +2330,30 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         toast(t("msg.error"), "error");
       }
     });
-    const LANGS2 = [["ar", "العربية", "Arabic"], ["en", "English", "English"], ["es", "Español", "Spanish"], ["de", "Deutsch", "German"], ["fr", "Français", "French"], ["tr", "Türkçe", "Turkish"]];
-    setTimeout(() => {
-      try {
-        const lv = document.getElementById("st-lang-v");
-        if (lv) lv.textContent = "Egypt | " + ((LANGS2.find((l) => l[0] === document.body.dataset.lang) || [])[2] || "Arabic");
-      } catch (e) {
-      }
-    }, 0);
-    setTimeout(() => {
-      try {
-        const lv = document.getElementById("st-lang-v");
-        if (lv) lv.textContent = "Egypt | " + ((LANGS2.find((l) => l[0] === document.body.dataset.lang) || [])[2] || "Arabic");
-      } catch (e) {
-      }
-    }, 1500);
-    (_n = $("#st-lang")) == null ? void 0 : _n.addEventListener("click", () => {
+    (_n = $("#st-lang")) == null ? void 0 : _n.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
       const cur = document.body.dataset.lang || "ar";
       const old = document.getElementById("lang-ov");
-      if (old) old.remove();
+      if (old) {
+        old.remove();
+        return;
+      }
+      const t0 = Date.now();
       const o = document.createElement("div");
       o.id = "lang-ov";
       o.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center";
-      o.innerHTML = '<div style="background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:8px 0 16px"><div style="text-align:center;font-weight:800;padding:12px">' + esc(t("set.lang", "Language")) + "</div>" + LANGS2.map((l) => '<button type="button" data-pick="' + l[0] + '" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 20px;border-top:1px solid #eee;font-size:16px;font-weight:' + (l[0] === cur ? "800" : "500") + '"><span>' + l[1] + '</span><span style="color:#737373;font-size:13px">' + (l[0] === cur ? "✓" : l[2]) + "</span></button>").join("") + "</div>";
+      o.innerHTML = '<div style="background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:8px 0 16px"><div style="text-align:center;font-weight:800;padding:12px">' + esc(t("set.lang", "Language")) + "</div>" + LANGS.map((l) => '<button type="button" data-pick="' + l[0] + '" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 20px;border-top:1px solid #eee;font-size:16px;font-weight:' + (l[0] === cur ? "800" : "500") + '"><span>' + l[1] + '</span><span style="color:#737373;font-size:13px">' + (l[0] === cur ? "✓" : l[2]) + "</span></button>").join("") + "</div>";
       document.body.appendChild(o);
       o.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (Date.now() - t0 < 450) return;
         const b = e.target.closest("[data-pick]");
         if (b) {
-          setLang(b.dataset.pick);
+          const code = b.dataset.pick;
           o.remove();
+          if (code !== cur) setTimeout(() => setLang(code), 30);
           return;
         }
         if (e.target === o) o.remove();
@@ -2412,8 +2428,16 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     if (lbl) lbl.textContent = code === "ar" ? "EN" : "AR";
     const lv = $("#st-lang-v");
     if (lv) lv.textContent = "Egypt | " + ((LANGS.find((l) => l[0] === code) || [])[2] || code);
-    applyI18n();
-    navigate();
+    try {
+      applyI18n();
+    } catch (e) {
+      console.warn(e);
+    }
+    try {
+      navigate();
+    } catch (e) {
+      console.warn(e);
+    }
   };
   const init = async () => {
     let savedLang = Store.get("lang", "ar");
@@ -3554,100 +3578,6 @@ window.addEventListener("error", function(ev) {
   var st = document.createElement("style");
   st.textContent = ".cc-wrap{display:flex;gap:8px;direction:ltr}.cc-wrap select{flex:0 0 auto;max-width:48%;padding:12px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;font-size:15px}.cc-wrap input{flex:1;min-width:0;text-align:left;direction:ltr}";
   document.head.appendChild(st);
-})();
-</script>
-<script>(function() {
-  if (!/[?&]debug=1/.test(location.search)) return;
-  var box = document.createElement("pre");
-  box.id = "mrvn-debug";
-  box.style.cssText = "position:fixed;inset:0;z-index:99999;margin:0;padding:14px;background:#fff;color:#000;font:12px/1.5 monospace;white-space:pre-wrap;overflow:auto;direction:ltr;text-align:left";
-  document.body.appendChild(box);
-  var L = [];
-  function p(x) {
-    L.push(x);
-    box.textContent = "MRVN DEBUG v24 (temporary)\n" + location.href + "\n\n" + L.join("\n");
-  }
-  function er(e) {
-    return (e && e.code ? e.code : "error") + " | " + (e && e.message ? String(e.message).slice(0, 160) : String(e));
-  }
-  async function run() {
-    p("time: " + (/* @__PURE__ */ new Date()).toISOString());
-    p("host: " + location.hostname);
-    var cfg = window.MRVN_FIREBASE_CONFIG || {};
-    p("demo mode: " + !!window.MRVN_IS_DEMO);
-    p("projectId: " + cfg.projectId);
-    p("authDomain: " + cfg.authDomain);
-    p("apiKey: " + (cfg.apiKey ? String(cfg.apiKey).slice(0, 6) + "..." : "MISSING"));
-    if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length) {
-      p("FIREBASE NOT INITIALIZED (config missing or script blocked)");
-      return;
-    }
-    var au = firebase.auth(), fs = firebase.firestore();
-    p("firestore database: default (store code uses the default database)");
-    await new Promise(function(r) {
-      var u = au.onAuthStateChanged(function() {
-        u();
-        r();
-      });
-      setTimeout(r, 4e3);
-    });
-    var cu = au.currentUser;
-    p("signed in: " + (cu ? cu.email + " uid=" + cu.uid + " verified=" + cu.emailVerified : "NO (sign in or sign up in the store first, then reload with ?debug=1)"));
-    async function T(name, f) {
-      try {
-        var r = await f();
-        p("OK   " + name + (r !== void 0 ? " -> " + r : ""));
-      } catch (e) {
-        p("FAIL " + name + " -> " + er(e));
-      }
-    }
-    await T("read settings", async function() {
-      var d = await fs.collection("settings").limit(1).get();
-      return d.size + " docs";
-    });
-    await T("read products", async function() {
-      var d = await fs.collection("products").limit(3).get();
-      return d.size + " docs";
-    });
-    await T("read notifications (to==all)", async function() {
-      var d = await fs.collection("notifications").where("to", "==", "all").get();
-      return d.size + " docs";
-    });
-    if (cu) {
-      await T("read notifications (to==my uid)", async function() {
-        var d = await fs.collection("notifications").where("to", "==", cu.uid).get();
-        return d.size + " docs";
-      });
-      await T("read my users/" + cu.uid, async function() {
-        var d = await fs.collection("users").doc(cu.uid).get();
-        return d.exists ? "exists, fields: " + Object.keys(d.data()).join(",") : "DOES NOT EXIST";
-      });
-      await T("write my users doc (same data as signup)", async function() {
-        var ref = fs.collection("users").doc(cu.uid);
-        var d = await ref.get();
-        if (d.exists) {
-          await ref.set({ debugAt: (/* @__PURE__ */ new Date()).toISOString() }, { merge: true });
-          return "updated existing";
-        }
-        await ref.set({ email: cu.email || "", name: cu.displayName || "", phone: "", role: "customer", createdAt: (/* @__PURE__ */ new Date()).toISOString() }, { merge: true });
-        return "created";
-      });
-      await T("read my orders", async function() {
-        var d = await fs.collection("orders").where("userId", "==", cu.uid).get();
-        return d.size + " docs";
-      });
-    }
-    p("\nDONE. Take a screenshot of this whole screen and send it.");
-  }
-  function go() {
-    run().catch(function(e) {
-      p("CRASH " + er(e));
-    });
-  }
-  if (document.readyState === "complete") setTimeout(go, 1500);
-  else window.addEventListener("load", function() {
-    setTimeout(go, 1500);
-  });
 })();
 </script>
 </body>
