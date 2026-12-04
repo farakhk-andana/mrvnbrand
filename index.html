@@ -1046,7 +1046,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
             return;
           }
           const profile = await DB.getUser(u.uid);
-          this.current = { uid: u.uid, email: u.email, name: (profile == null ? void 0 : profile.name) || "", phone: (profile == null ? void 0 : profile.phone) || "", role: (profile == null ? void 0 : profile.role) || "customer" };
+          this.current = { uid: u.uid, email: u.email, name: (profile == null ? void 0 : profile.name) || "", phone: (profile == null ? void 0 : profile.phone) || "", role: (profile == null ? void 0 : profile.role) || "customer", verified: !!(profile == null ? void 0 : profile.verified) };
           resolve();
         });
       });
@@ -1086,7 +1086,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       }
       const cred = await DB.auth.signInWithEmailAndPassword(email, password);
       const profile = await DB.getUser(cred.user.uid);
-      this.current = { uid: cred.user.uid, email: cred.user.email, name: (profile == null ? void 0 : profile.name) || "", phone: (profile == null ? void 0 : profile.phone) || "", role: (profile == null ? void 0 : profile.role) || "customer" };
+      this.current = { uid: cred.user.uid, email: cred.user.email, name: (profile == null ? void 0 : profile.name) || "", phone: (profile == null ? void 0 : profile.phone) || "", role: (profile == null ? void 0 : profile.role) || "customer", verified: !!(profile == null ? void 0 : profile.verified) };
       return this.current;
     },
     async logout() {
@@ -2297,7 +2297,8 @@ window.addEventListener("error", function(ev) {
   const tx = (k) => TX[L()][k];
   const VB = '<svg class="vbadge" viewBox="0 0 24 24" role="img" aria-label="حساب رسمي"><title>حساب رسمي</title><defs><linearGradient id="mvG" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#8fdcff"/><stop offset=".45" stop-color="#2fa8ee"/><stop offset="1" stop-color="#0b68b8"/></linearGradient><linearGradient id="mvS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path fill="url(#mvG)" stroke="#0a5fa8" stroke-width=".6" stroke-linejoin="round" d="M12.00 0.50 L13.83 2.78 L16.40 1.38 L17.22 4.18 L20.13 3.87 L19.82 6.78 L22.62 7.60 L21.22 10.17 L23.50 12.00 L21.22 13.83 L22.62 16.40 L19.82 17.22 L20.13 20.13 L17.22 19.82 L16.40 22.62 L13.83 21.22 L12.00 23.50 L10.17 21.22 L7.60 22.62 L6.78 19.82 L3.87 20.13 L4.18 17.22 L1.38 16.40 L2.78 13.83 L0.50 12.00 L2.78 10.17 L1.38 7.60 L4.18 6.78 L3.87 3.87 L6.78 4.18 L7.60 1.38 L10.17 2.78Z"/><path fill="none" stroke="#d9f2ff" stroke-opacity=".7" stroke-width=".5" d="M12 3.1a8.9 8.9 0 1 0 .01 0z"/><path fill="url(#mvS)" d="M12 1.5c-4.6 0-8.4 3-9.6 7 3.2-2.3 6.4-3.2 9.6-3.2s6.4.9 9.6 3.2c-1.2-4-5-7-9.6-7z"/><path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M7.7 12.4l3 3 5.7-6.1"/></svg>';
   document.head.insertAdjacentHTML("beforeend", "<style>.pg-cover{height:160px;border-radius:var(--radius);background:var(--soft);overflow:hidden}@media(min-width:768px){.pg-cover{height:260px}}.pg-cover img{width:100%;height:100%;object-fit:cover}.pg-head{display:flex;gap:14px;align-items:flex-end;margin:-42px 16px 16px;position:relative}.pg-av{width:88px;height:88px;border-radius:50%;border:4px solid #fff;background:#0a0a0a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:28px;flex-shrink:0;overflow:hidden}.pg-av img,.post__av img{width:100%;height:100%;object-fit:cover}.pg-nm{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800}.pg-handle,.pg-bio,.post__date{color:var(--muted);font-size:13px}.pg-bio{font-size:14px;margin-top:2px}.feed{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}.post{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:#fff;display:flex;flex-direction:column;gap:12px}.post__top{display:flex;gap:10px;align-items:center}.post__av{width:40px;height:40px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden;flex-shrink:0}.post__who{display:flex;align-items:center;gap:5px;font-weight:700;font-size:14px}.post__text{white-space:pre-wrap;line-height:1.8;font-size:15px}.post__imgs{display:grid;gap:6px;grid-template-columns:1fr 1fr}.post__imgs img{width:100%;border-radius:var(--radius-sm);object-fit:cover;aspect-ratio:1;background:var(--soft)}.post__imgs img:only-child{grid-column:1/-1;aspect-ratio:auto;max-height:480px}</style>");
-  $("#app-main").insertAdjacentHTML("beforeend", '<section class="page" id="page-posts" data-page="posts" hidden><div class="pg-cover" id="pg-cover"></div><div class="pg-head"><div class="pg-av" id="pg-av"></div><div><div class="pg-nm" id="pg-nm"></div><div class="pg-handle" id="pg-handle" dir="ltr" style="text-align:start"></div><div class="pg-bio" id="pg-bio"></div></div></div><div class="pg-contact" id="pg-contact"></div><div class="feed" id="pg-feed"></div><div class="empty" id="pg-empty" hidden></div></section>');
+  document.head.insertAdjacentHTML("beforeend", '<style>.x-wrap{max-width:600px;margin:0 auto;border-inline:1px solid var(--line);background:#fff;min-height:70vh}.x-cvw{position:relative}.x-prof{position:relative;z-index:2}.x-cover{height:150px;background:#cfd3d6;overflow:hidden}.x-cover img{width:100%;height:100%;object-fit:cover;display:block}.x-topbar{position:absolute;inset:0 0 auto 0;padding:10px 14px;background:linear-gradient(#0009,#0000);color:#fff;z-index:1}.x-tn{display:flex;align-items:center;gap:5px;font-weight:800;font-size:17px}.x-ts{font-size:12px;opacity:.85}.x-prof{padding:0 16px 10px}.x-row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:-40px}.x-prof .pg-av{width:84px;height:84px;border:4px solid #fff;font-size:28px}.x-fbtn{margin-top:46px;padding:7px 20px;border-radius:99px;font-weight:700;font-size:14px;background:#0a0a0a;color:#fff;border:1px solid #0a0a0a}.x-fbtn.on{background:#fff;color:#0a0a0a;border-color:#cfd3d6}.x-prof .pg-nm{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:800;margin-top:6px}.x-prof .pg-handle{color:var(--muted);font-size:14px;text-align:start}.x-prof .pg-bio{margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-wrap}.x-stats{display:flex;gap:18px;margin-top:10px;font-size:14px;color:var(--muted)}.x-stats b{color:var(--fg)}.x-tab{border-bottom:1px solid var(--line);text-align:center;font-weight:800;padding:12px 0;position:relative}.x-tab span{position:relative;padding:12px 4px}.x-tab span:after{content:"";position:absolute;inset-inline:0;bottom:-13px;height:4px;border-radius:99px;background:#1d88e0}.feed.feed{max-width:none;gap:0}.xp{border-bottom:1px solid var(--line);padding:12px 16px}.xp-pin{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 4px 0;padding-inline-start:52px}.xp-in{display:flex;gap:12px}.xp-av{width:40px;height:40px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden;flex-shrink:0}.xp-av img{width:100%;height:100%;object-fit:cover}.xp-main{min-width:0;flex:1}.xp-h{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:15px}.xp-h .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis}.xp-h .xp-s{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis}.xp-t{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:15px;margin-top:2px}.xp-imgs{display:grid;gap:3px;grid-template-columns:1fr 1fr;margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}.xp-imgs img{width:100%;height:100%;object-fit:cover;aspect-ratio:1;display:block}.xp-imgs img:only-child{grid-column:1/-1;aspect-ratio:auto;max-height:420px}.xp-bar{display:flex;justify-content:space-between;max-width:340px;margin-top:10px}.xp-bar button{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;padding:4px 2px}.xp-bar button.on{color:#e0245e}.xp-bar button:hover{color:#1d88e0}.xp-cm{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}.xp-cm[hidden]{display:none}.xp-ci{background:var(--soft-2);border-radius:12px;padding:8px 12px;font-size:14px}.xp-ci .cn{display:flex;align-items:center;gap:4px;font-weight:700;font-size:13px}.xp-ci small{color:var(--muted)}.xp-buy{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:99px;background:#0a0a0a;color:#fff;font-weight:700}.xp-offer{margin-top:10px;border:1px dashed #c81e1e;border-radius:12px;padding:10px;text-align:center}.vbadge{width:18px;height:18px;flex-shrink:0}</style>');
+  $("#app-main").insertAdjacentHTML("beforeend", '<section class="page" id="page-posts" data-page="posts" hidden><div class="x-wrap"><div class="x-cvw"><div class="x-cover" id="pg-cover"></div></div><div class="x-prof"><div class="x-row"><div class="pg-av" id="pg-av"></div><button type="button" class="x-fbtn" id="x-follow"></button></div><div class="pg-nm" id="pg-nm"></div><div class="pg-handle" id="pg-handle" dir="ltr" style="text-align:right"></div><div class="pg-bio" id="pg-bio"></div><div class="x-stats"><span><b id="x-fc">0</b> <span id="x-fl"></span></span><span><b id="x-pc">0</b> <span id="x-pl"></span></span></div></div><div class="x-tab"><span id="x-tab"></span></div><div class="feed" id="pg-feed"></div><div class="empty" id="pg-empty" hidden></div></div></section>');
   (_a = $(".desktop-nav")) == null ? void 0 : _a.insertAdjacentHTML("beforeend", '<a href="#/posts" class="ax-posts"></a>');
   const labels = () => document.querySelectorAll(".ax-posts").forEach((a) => a.textContent = L() === "ar" ? "المنشورات" : "Posts");
   labels();
@@ -2318,6 +2319,8 @@ window.addEventListener("error", function(ev) {
   };
   const ls = (k, v) => localStorage.setItem("mrvn_" + k, JSON.stringify(v));
   const LIVE = { ok: {}, sg: "" };
+  const openCm = /* @__PURE__ */ new Set();
+  const FOL = { ids: /* @__PURE__ */ new Set(), on: false };
   async function data() {
     const D = await ready();
     if (!D || D.isDemo) return { posts: lg("posts") || [], replies: lg("post_replies") || [], likes: lg("post_likes") || [], set: lg("settings") || {}, demo: true };
@@ -2403,6 +2406,11 @@ window.addEventListener("error", function(ev) {
     const cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
     if (!cu || !cu.uid) throw new Error(L() === "ar" ? "سجّل دخول الأول" : "Please sign in first");
     rep.userId = cu.uid;
+    try {
+      const pr = await D.getUser(cu.uid);
+      if (pr && pr.verified) rep.verified = true;
+    } catch (e) {
+    }
     if (!D || D.isDemo) {
       const l = lg("post_replies") || [];
       const id = "r" + Date.now().toString(36);
@@ -2419,10 +2427,48 @@ window.addEventListener("error", function(ev) {
     }
     localStorage.setItem("mrvn_last_reply", String(Date.now()));
   }
+  async function startFol() {
+    if (FOL.on) return;
+    const D = await ready();
+    if (!D || D.isDemo || !D.firestore) return;
+    FOL.on = true;
+    D.firestore.collection("followers").onSnapshot((sn) => {
+      FOL.ids = new Set(sn.docs.map((d) => d.id));
+      if (isPosts()) updFol();
+    }, (e) => console.warn("followers", e.code));
+  }
+  function updFol() {
+    const c = $("#x-fc"), b = $("#x-follow");
+    if (!c || !b) return;
+    const u = window.MRVN && MRVN.Auth && MRVN.Auth.current;
+    const on = !!(u && FOL.ids.has(u.uid));
+    c.textContent = FOL.ids.size;
+    b.classList.toggle("on", on);
+    b.textContent = on ? L() === "ar" ? "تتابعه" : "Following" : L() === "ar" ? "متابعة" : "Follow";
+    b.onclick = async () => {
+      const cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
+      if (!cu || !cu.uid) {
+        location.hash = "#/login";
+        return;
+      }
+      const D = await ready();
+      if (!D || D.isDemo) return;
+      b.disabled = true;
+      try {
+        const ref = D.firestore.collection("followers").doc(cu.uid);
+        if (FOL.ids.has(cu.uid)) await ref.delete();
+        else await ref.set({ uid: cu.uid, createdAt: (/* @__PURE__ */ new Date()).toISOString() });
+      } catch (er) {
+        console.error(er);
+        toast("error", "error");
+      }
+      b.disabled = false;
+    };
+  }
   const offerHTML = (o) => {
     if (!o.offerEnd && !o.offerBadge) return "";
     const A = L() === "ar";
-    return `<div style="border:1px dashed #c81e1e;border-radius:10px;padding:10px;text-align:center">${o.offerBadge ? `<div style="display:inline-block;background:#c81e1e;color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;margin-bottom:6px">${esc(o.offerBadge)}</div>` : ""}${o.offerEnd ? `<div class="post__date">${A ? "ينتهي العرض خلال" : "Offer ends in"}</div><div class="cdown" data-cd="${esc(o.offerEnd)}" style="font-weight:800;font-size:20px;direction:ltr">--:--:--</div>` : ""}</div>`;
+    return `<div class="xp-offer">${o.offerBadge ? `<div style="display:inline-block;background:#c81e1e;color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;margin-bottom:6px">${esc(o.offerBadge)}</div>` : ""}${o.offerEnd ? `<div class="post__date">${A ? "ينتهي العرض خلال" : "Offer ends in"}</div><div class="cdown" data-cd="${esc(o.offerEnd)}" style="font-weight:800;font-size:20px;direction:ltr">--:--:--</div>` : ""}</div>`;
   };
   const cdTick = () => document.querySelectorAll("[data-cd]").forEach((el) => {
     const d = new Date(el.dataset.cd).getTime() - Date.now();
@@ -2446,18 +2492,26 @@ window.addEventListener("error", function(ev) {
     $("#pg-cover").innerHTML = p.cover ? `<img src="${esc(p.cover)}" alt="">` : "";
     $("#pg-av").innerHTML = avatar(p);
     $("#pg-nm").innerHTML = '<span class="nm">' + esc(p.name || "MRVN") + "</span>" + (p.verified ? VB : "");
-    $("#pg-handle").textContent = p.handle || "";
+    $("#x-fl").textContent = L() === "ar" ? "متابع" : "Followers";
+    $("#x-pl").textContent = L() === "ar" ? "منشور" : "Posts";
+    $("#x-pc").textContent = posts.length;
+    $("#x-tab").textContent = L() === "ar" ? "المنشورات" : "Posts";
+    startFol();
+    updFol();
+    $("#pg-handle").textContent = p.handle ? String(p.handle).charAt(0) === "@" ? p.handle : "@" + p.handle : "";
     $("#pg-bio").textContent = p.bio || "";
-    const num = String(MRVN_SHOP_INFO.whatsapp || "").replace(/[^\d+]/g, "");
-    $("#pg-contact").innerHTML = num && num !== "+200000000000" ? `<a href="https://wa.me/${num.replace(/\D/g, "")}" target="_blank" rel="noopener">${tx("wa")}</a><a href="tel:${num}">${tx("call")} ${esc(MRVN_SHOP_INFO.whatsapp)}</a>` : "";
     const list = posts.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     const loc = L() === "ar" ? "ar-EG" : "en-US";
+    const handle = p.handle ? String(p.handle).charAt(0) === "@" ? p.handle : "@" + p.handle : "";
+    const SH = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    const canCm = !!(window.MRVN && MRVN.Auth && MRVN.Auth.current);
     $("#pg-feed").innerHTML = list.map((o) => {
       const rs = replies.filter((r) => r.postId === o.id).sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
-      return `<article class="post" data-post="${esc(o.id)}"><div class="post__top"><div class="post__av">${avatar(p)}</div><div><div class="post__who"><span class="nm">${esc(p.name || "MRVN")}</span>${p.verified ? VB : ""}</div><div class="post__date">${ago(o.createdAt, loc)}</div></div>${o.pinned ? `<span style="margin-inline-start:auto;background:#0a0a0a;color:#fff;font-size:11px;padding:2px 10px;border-radius:99px">${L() === "ar" ? "مثبّت" : "Pinned"}</span>` : ""}</div>${o.text ? `<div class="post__text">${esc(o.text)}</div>` : ""}${(o.images || []).length ? `<div class="post__imgs">${o.images.map((x) => `<img src="${esc(x)}" alt="" loading="lazy">`).join("")}</div>` : ""}${offerHTML(o)}${o.productId ? `<a class="btn btn--dark" href="#/product/${esc(o.productId)}" style="text-align:center;display:block">${L() === "ar" ? "اشتري الآن" : "Buy now"}</a>` : ""}
-   <div class="post__bar"><button class="lk ${likes.some((x) => x.id === o.id + "_" + dev()) ? "on" : ""}" data-like="${esc(o.id)}" aria-label="${tx("like")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="${likes.some((x) => x.id === o.id + "_" + dev()) ? "#1d88e0" : "none"}" stroke="${likes.some((x) => x.id === o.id + "_" + dev()) ? "#1d88e0" : "currentColor"}" stroke-width="1.8" stroke-linejoin="round"><path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0l4-7.2a1.9 1.9 0 0 1 3.5 1.1L14 9h5.2a2 2 0 0 1 2 2.4l-1.3 6.6a2.5 2.5 0 0 1-2.4 2H9a2 2 0 0 1-2-2"/></svg><span>${likes.filter((x) => x.postId === o.id).length}</span></button><button class="cm" data-rp="${esc(o.id)}" aria-label="${tx("comment")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>${rs.length}</span></button><button class="sh" data-share="${esc(o.id)}" style="margin-inline-start:auto;background:#0e7b3f;color:#fff;border-radius:99px;padding:5px 14px">${L() === "ar" ? "مشاركة واتساب" : "Share on WhatsApp"}</button></div>
-   <div class="rp">${rs.length ? `<div class="post__date">${tx("replies")} (${rs.length})</div>` : ""}${rs.map((r) => `<div class="rp__item"><b>${esc(r.name)}</b>${esc(r.text)}<br><small>${ago(r.createdAt, loc)}</small>${r.ownerReply && r.ownerReply.text ? `<div style="margin-top:8px;margin-inline-start:12px;padding:8px 10px;background:#fff;border-radius:10px;border-inline-start:3px solid #1d88e0"><div class="post__who"><span class="nm">${esc(p.name || "MRVN")}</span>${VB}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.ownerReply.text)}</div><small>${ago(r.ownerReply.createdAt, loc)}</small></div>` : ""}</div>`).join("")}
-   <form class="rp__form" data-form="${esc(o.id)}" hidden>${window.MRVN && MRVN.Auth && MRVN.Auth.current ? `<div class="post__date">${L() === "ar" ? "هتعلق باسم" : "Commenting as"}: <b>${esc(MRVN.Auth.current.name || "")}</b></div>` : `<a href="#/login" class="btn btn--dark" style="display:block;text-align:center">${L() === "ar" ? "سجّل دخول عشان تعلّق" : "Sign in to comment"}</a>`}<textarea name="text" rows="2" maxlength="500" placeholder="${tx("msg")}"></textarea>${window.MRVN && MRVN.Auth && MRVN.Auth.current ? `<button class="btn btn--dark" type="submit">${tx("send")}</button>` : ""}</form></div></article>`;
+      const lk = likes.some((x) => x.id === o.id + "_" + dev());
+      return `<article class="xp" data-post="${esc(o.id)}">${o.pinned ? `<div class="xp-pin">${L() === "ar" ? "منشور مثبّت" : "Pinned post"}</div>` : ""}<div class="xp-in"><div class="xp-av">${avatar(p)}</div><div class="xp-main"><div class="xp-h"><span class="nm">${esc(p.name || "MRVN")}</span>${p.verified ? VB : ""}${handle ? `<span class="xp-s" dir="ltr">${esc(handle)}</span>` : ""}<span class="xp-s">·</span><span class="xp-s">${ago(o.createdAt, loc)}</span></div>${o.text ? `<div class="xp-t">${esc(o.text)}</div>` : ""}${(o.images || []).length ? `<div class="xp-imgs">${o.images.map((x) => `<img src="${esc(x)}" alt="" loading="lazy">`).join("")}</div>` : ""}${offerHTML(o)}${o.productId ? `<a class="xp-buy" href="#/product/${esc(o.productId)}">${L() === "ar" ? "اشتري الآن" : "Buy now"}</a>` : ""}
+   <div class="xp-bar"><button type="button" class="cm" data-rp="${esc(o.id)}" aria-label="${tx("comment")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>${rs.length}</span></button><button type="button" class="sh" data-share="${esc(o.id)}" aria-label="share">${SH}</button><button type="button" class="lk ${lk ? "on" : ""}" data-like="${esc(o.id)}" aria-label="${tx("like")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="${lk ? "#e0245e" : "none"}" stroke="${lk ? "#e0245e" : "currentColor"}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.5 1.1 5.5 3.2C14 6.1 15.5 5 17.5 5 21 5 22.8 8.6 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><span>${likes.filter((x) => x.postId === o.id).length}</span></button></div>
+   <div class="xp-cm" data-cm="${esc(o.id)}" ${openCm.has(o.id) ? "" : "hidden"}>${rs.length ? "" : `<div class="post__date">${L() === "ar" ? "لا توجد تعليقات بعد" : "No comments yet"}</div>`}${rs.map((r) => `<div class="xp-ci"><div class="cn"><span>${esc(r.name)}</span>${r.verified ? VB : ""}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.text)}</div><small>${ago(r.createdAt, loc)}</small>${r.ownerReply && r.ownerReply.text ? `<div style="margin-top:8px;margin-inline-start:10px;padding:8px 10px;background:#fff;border-radius:10px;border-inline-start:3px solid #1d88e0"><div class="cn"><span>${esc(p.name || "MRVN")}</span>${VB}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.ownerReply.text)}</div><small>${ago(r.ownerReply.createdAt, loc)}</small></div>` : ""}</div>`).join("")}
+   <form class="rp__form" data-form="${esc(o.id)}">${canCm ? `<div class="post__date">${L() === "ar" ? "هتعلق باسم" : "Commenting as"}: <b>${esc(MRVN.Auth.current.name || "")}</b></div><textarea name="text" rows="2" maxlength="500" placeholder="${tx("msg")}"></textarea><button class="btn btn--dark" type="submit">${tx("send")}</button>` : `<a href="#/login" class="btn btn--dark" style="display:block;text-align:center">${L() === "ar" ? "سجّل دخول عشان تعلّق" : "Sign in to comment"}</a>`}</form></div></div></div></article>`;
     }).join("");
     document.querySelectorAll("[data-like]").forEach((b) => b.onclick = async () => {
       b.disabled = true;
@@ -2472,19 +2526,33 @@ window.addEventListener("error", function(ev) {
         b.disabled = false;
       }
     });
-    document.querySelectorAll("[data-share]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
       const o = list.find((x) => x.id === b.dataset.share);
       if (!o) return;
       const url = location.href.split("#")[0] + "#/posts";
-      const txt = ((o.text || "").slice(0, 200) + "\n" + url).trim();
-      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+      const text = (o.text || "").slice(0, 200);
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: p.name || "MRVN", text, url });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText((text + "\n" + url).trim());
+          toast(L() === "ar" ? "تم نسخ الرابط" : "Link copied");
+        } else {
+          window.prompt("Copy", url);
+        }
+      } catch (er) {
+        if (er && er.name !== "AbortError") console.warn("share", er);
+      }
     });
     document.querySelectorAll("[data-rp]").forEach((b) => b.onclick = () => {
-      const f = document.querySelector('[data-form="' + b.dataset.rp + '"]');
+      const f = document.querySelector('[data-cm="' + b.dataset.rp + '"]');
       f.hidden = !f.hidden;
+      if (f.hidden) openCm.delete(b.dataset.rp);
+      else openCm.add(b.dataset.rp);
     });
     document.querySelectorAll("[data-form]").forEach((f) => f.onsubmit = async (e) => {
       e.preventDefault();
+      openCm.add(f.dataset.form);
       const cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
       if (!cu || !cu.uid) {
         location.hash = "#/login";
@@ -2667,7 +2735,7 @@ window.addEventListener("error", function(ev) {
   })();
   (() => {
     const LS = "mrvn_notif_seen";
-    let items = [], first = true, started = false;
+    let items = [], src = { all: [], me: [] }, uid = null, u1 = null, u2 = null, started = false;
     const A = () => (document.documentElement.lang || "ar") !== "en";
     const ts = (n) => new Date(n.createdAt || 0).getTime();
     const seen = () => +localStorage.getItem(LS) || 0;
@@ -2717,23 +2785,42 @@ window.addEventListener("error", function(ev) {
       } catch (e) {
       }
     };
+    const merge = () => {
+      const prev = items;
+      items = src.all.concat(src.me).sort((a, b) => ts(b) - ts(a)).slice(0, 40);
+      badge();
+      const fresh = items.filter((n) => ts(n) > seen() && !prev.some((p) => p.id === n.id));
+      if (fresh.length) {
+        if (fresh.length > 1) MRVN.toast(A() ? "عندك " + fresh.length + " إشعارات جديدة" : fresh.length + " new notifications");
+        else MRVN.toast(fresh[0].title);
+        fresh.forEach(note);
+      }
+    };
     const tick = () => {
-      const D = window.MRVN && MRVN.DB;
-      if (started || !D || D.isDemo || !D.firestore) return;
-      started = true;
-      if (!localStorage.getItem(LS)) localStorage.setItem(LS, String(Date.now()));
-      D.firestore.collection("notifications").orderBy("createdAt", "desc").limit(30).onSnapshot((s) => {
-        const prev = items;
-        items = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-        badge();
-        const fresh = items.filter((n) => ts(n) > seen() && !prev.some((p) => p.id === n.id));
-        if (fresh.length) {
-          if (first && fresh.length > 1) MRVN.toast(A() ? "عندك " + fresh.length + " إشعارات جديدة" : fresh.length + " new notifications");
-          else MRVN.toast(fresh[0].title);
-          fresh.forEach(note);
-        }
-        first = false;
-      }, (e) => console.warn("notifications", e.code));
+      const D = window.MRVN && MRVN.Auth && MRVN.DB;
+      if (!D || D.isDemo || !D.firestore) return;
+      const f = D.firestore;
+      if (!started) {
+        started = true;
+        if (!localStorage.getItem(LS)) localStorage.setItem(LS, String(Date.now()));
+        u1 = f.collection("notifications").where("to", "==", "all").onSnapshot((s) => {
+          src.all = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+          merge();
+        }, (e) => console.warn("notifications", e.code));
+      }
+      const cu = MRVN.Auth.current && MRVN.Auth.current.uid || null;
+      if (cu === uid) return;
+      uid = cu;
+      if (u2) {
+        u2();
+        u2 = null;
+      }
+      src.me = [];
+      merge();
+      if (uid) u2 = f.collection("notifications").where("to", "==", uid).onSnapshot((s) => {
+        src.me = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        merge();
+      }, (e) => console.warn("my notifications", e.code));
     };
     setInterval(tick, 1500);
   })();
@@ -2751,7 +2838,7 @@ window.addEventListener("error", function(ev) {
         await D.upsertUser(user.uid, rec);
         p = rec;
       }
-      MRVN.Auth.current = { uid: user.uid, email: user.email, name: p.name || user.displayName || "", phone: p.phone || "", role: p.role || "customer" };
+      MRVN.Auth.current = { uid: user.uid, email: user.email, name: p.name || user.displayName || "", phone: p.phone || "", role: p.role || "customer", verified: !!p.verified };
     };
     const T = (m, k) => MRVN.toast(m, k);
     const done = () => {
