@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v28 -->
+<head><!-- MRVN store v29 -->
 <meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -580,7 +580,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
     <nav class="st-list st-gap">
       <a href="#/orders" class="st-row chev"><span data-i18n="set.track">تتبع الطلب</span></a>
       <button id="st-notif" class="st-row chev" type="button"><span data-i18n="set.notif">الإشعارات</span><em id="st-notif-v"></em></button>
-      <button id="st-lang" class="st-row" type="button"><span data-i18n="set.country">البلد واللغة</span><em id="st-lang-v" dir="ltr">Egypt | Arabic</em></button>
+      <button id="st-lang" class="st-row" type="button" tabindex="-1" style="pointer-events:none;cursor:default"><span data-i18n="set.country">البلد واللغة</span><em id="st-lang-v" dir="ltr">Egypt | Arabic</em></button>
     </nav>
     <nav class="st-list st-gap">
       <a href="#/about" class="st-row chev"><span data-i18n="set.aboutus">تعرف علينا</span></a>
@@ -2138,7 +2138,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     }
   };
   const bindGlobal = () => {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
     document.addEventListener("click", (e) => {
       const b = e.target.closest && e.target.closest("[data-setlang]");
       if (b) setLang(b.dataset.setlang);
@@ -2442,36 +2442,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         toast(t("msg.error"), "error");
       }
     });
-    (_n = $("#st-lang")) == null ? void 0 : _n.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const cur = document.body.dataset.lang || "ar";
-      const old = document.getElementById("lang-ov");
-      if (old) {
-        old.remove();
-        return;
-      }
-      const t0 = Date.now();
-      const o = document.createElement("div");
-      o.id = "lang-ov";
-      o.style.cssText = "position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center";
-      o.innerHTML = '<div style="background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:8px 0 16px"><div style="text-align:center;font-weight:800;padding:12px">' + esc(t("set.lang", "Language")) + "</div>" + LANGS.map((l) => '<button type="button" data-pick="' + l[0] + '" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 20px;border-top:1px solid #eee;font-size:16px;font-weight:' + (l[0] === cur ? "800" : "500") + '"><span>' + l[1] + '</span><span style="color:#737373;font-size:13px">' + (l[0] === cur ? "✓" : l[2]) + "</span></button>").join("") + "</div>";
-      document.body.appendChild(o);
-      o.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (Date.now() - t0 < 450) return;
-        const b = e.target.closest("[data-pick]");
-        if (b) {
-          const code = b.dataset.pick;
-          o.remove();
-          if (code !== cur) setTimeout(() => setLang(code), 30);
-          return;
-        }
-        if (e.target === o) o.remove();
-      };
-    });
-    (_o = $("#st-notif")) == null ? void 0 : _o.addEventListener("click", async () => {
+    (_n = $("#st-notif")) == null ? void 0 : _n.addEventListener("click", async () => {
       if ("Notification" in window && Notification.permission === "default") {
         try {
           await Notification.requestPermission();
@@ -2552,8 +2523,19 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     }
   };
   const init = async () => {
-    let savedLang = Store.get("lang", "ar");
-    if (!I18N[savedLang]) savedLang = "ar";
+    let savedLang = "ar";
+    try {
+      const ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ar"];
+      for (const l of ls) {
+        const c = String(l || "").toLowerCase().split("-")[0];
+        if (I18N[c]) {
+          savedLang = c;
+          break;
+        }
+      }
+    } catch (e) {
+      savedLang = "ar";
+    }
     document.body.dataset.lang = savedLang;
     document.documentElement.lang = savedLang;
     document.documentElement.dir = savedLang === "ar" ? "rtl" : "ltr";
