@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v29 -->
+<head><!-- MRVN store v30 -->
 <meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@ input,textarea,select{font:inherit;color:inherit}
 /* ===== LAYOUT ===== */
 .app-main{max-width:var(--container);margin:0 auto;padding:16px var(--pad) calc(var(--bottom-h) + 24px)}
 @media(min-width:768px){.app-main{padding:24px var(--pad) 48px}}
-.page{animation:fade .25s ease}
+.page{animation:fade .12s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .page-title{font-size:clamp(22px,3vw,32px);font-weight:700;letter-spacing:-.01em}
@@ -580,7 +580,6 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
     <nav class="st-list st-gap">
       <a href="#/orders" class="st-row chev"><span data-i18n="set.track">تتبع الطلب</span></a>
       <button id="st-notif" class="st-row chev" type="button"><span data-i18n="set.notif">الإشعارات</span><em id="st-notif-v"></em></button>
-      <button id="st-lang" class="st-row" type="button" tabindex="-1" style="pointer-events:none;cursor:default"><span data-i18n="set.country">البلد واللغة</span><em id="st-lang-v" dir="ltr">Egypt | Arabic</em></button>
     </nav>
     <nav class="st-list st-gap">
       <a href="#/about" class="st-row chev"><span data-i18n="set.aboutus">تعرف علينا</span></a>
@@ -884,8 +883,8 @@ document.addEventListener("keydown", function(e) {
     }, 25e3);
     load("app", 0, function(a) {
       if (!a) return fail();
-      var left = 3, bad = false;
-      ["auth", "firestore", "storage"].forEach(function(n) {
+      var left = 2, bad = false;
+      ["auth", "firestore"].forEach(function(n) {
         load(n, 0, function(g) {
           if (!g && n !== "storage") bad = true;
           if (--left === 0) {
@@ -1083,7 +1082,6 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
             this.firestore.settings({ experimentalAutoDetectLongPolling: true, merge: true });
           } catch (e) {
           }
-          this.storage = firebase.storage();
           this.auth = firebase.auth();
         } catch (e) {
           console.error("[MRVN] Firebase init failed:", e);
