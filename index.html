@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v40 --><meta name="mrvn-build" content="v40">
-<meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<head><!-- MRVN store v42 --><meta name="mrvn-build" content="v42">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9,10 +9,13 @@
 <meta name="apple-mobile-web-app-title" content="MRVN">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='34' font-weight='700' letter-spacing='2' fill='%23ffffff' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <title>MRVN — Modern Luxury Fashion</title>
 <meta name="description" content="MRVN — متجر أزياء عالمي بلمسة فاخرة عصرية.">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1080&q=70" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet"></noscript>
 
 <style>
@@ -414,7 +417,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
   <!-- HOME -->
   <section class="page" id="page-home" data-page="home">
     <div class="hero">
-      <div class="hero__media"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=80" alt="MRVN New Season"></div>
+      <div class="hero__media"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1080&q=70" alt="MRVN New Season" fetchpriority="high" decoding="async"></div>
       <div class="hero__content">
         <span class="hero__eyebrow" data-i18n="home.hero.eyebrow">New Season 2025</span>
         <h1 class="hero__title" data-i18n="home.hero.title">Timeless pieces, modern edge</h1>
@@ -437,7 +440,7 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
       <div class="product-row" id="home-new"></div>
     </section>
     <section class="banner-offer">
-      <div class="banner-offer__media"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&q=80" alt="Offer"></div>
+      <div class="banner-offer__media"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1080&q=70" alt="Offer" loading="lazy" decoding="async"></div>
       <div class="banner-offer__content">
         <span class="banner-offer__eyebrow" data-i18n="home.offer.eyebrow">عرض محدود</span>
         <h2 class="banner-offer__title" data-i18n="home.offer.title">خصم حتى 40% على المجموعة المختارة</h2>
@@ -453,11 +456,11 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
     </section>
     <section class="split-banners">
       <a href="#/category/men" class="split-banner">
-        <img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=1200&q=80" alt="Men">
+        <img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=800&q=70" alt="Men" loading="lazy" decoding="async">
         <div class="split-banner__content"><span data-i18n="nav.men">Men</span><h3 data-i18n="home.men.title">مجموعة الرجال</h3></div>
       </a>
       <a href="#/category/women" class="split-banner">
-        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=80" alt="Women">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=70" alt="Women" loading="lazy" decoding="async">
         <div class="split-banner__content"><span data-i18n="nav.women">Women</span><h3 data-i18n="home.women.title">مجموعة النساء</h3></div>
       </a>
     </section>
@@ -786,7 +789,7 @@ setTimeout(function() {
       return r.text();
     }).then(function(t) {
       var m = t.match(/name="mrvn-build" content="([^"]+)"/);
-      if (m && m[1] !== "v40") location.replace(location.pathname + "?b=" + encodeURIComponent(m[1]) + location.hash);
+      if (m && m[1] !== "v41") location.replace(location.pathname + "?b=" + encodeURIComponent(m[1]) + location.hash);
     }).catch(function() {
     });
   } catch (e) {
@@ -915,7 +918,7 @@ document.addEventListener("keydown", function(e) {
     if (e) e.parentNode.removeChild(e);
   }
   function showErr() {
-    if (started || document.getElementById("net-err")) return;
+    if (started || window.__catShown || document.getElementById("net-err")) return;
     var sp = document.getElementById("splash");
     if (sp) sp.style.display = "none";
     var d = document.createElement("div");
@@ -949,18 +952,17 @@ document.addEventListener("keydown", function(e) {
     }, 25e3);
     load("app", 0, function(a) {
       if (!a) return fail();
-      var left = 2, bad = false;
-      ["auth", "firestore"].forEach(function(n) {
-        load(n, 0, function(g) {
-          if (!g && n !== "storage") bad = true;
-          if (--left === 0) {
-            loading = false;
-            bad ? fail() : start();
-          }
-        });
+      load("firestore", 0, function(g) {
+        loading = false;
+        g ? start() : fail();
       });
     });
   }
+  window.__fbAuth = function(cb) {
+    load("auth", 0, function(g) {
+      cb(!!g);
+    });
+  };
   window.addEventListener("online", function() {
     if (!started && !loading) run();
   });
@@ -1111,29 +1113,29 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     }
   } };
   const DEMO_PRODUCTS = [
-    { id: "p1", name: { ar: "تيشيرت قطن أساسي", en: "Essential Cotton Tee" }, desc: { ar: "تيشيرت قطن 100% بقصة مستقيمة.", en: "100% cotton tee, straight fit." }, price: 450, comparePrice: 0, category: "tshirts", gender: "men", images: ["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80", "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=800&q=80"], colors: ["#0a0a0a", "#ffffff", "#737373"], sizes: ["S", "M", "L", "XL"], stock: 40, sold: 120, visible: true, createdAt: nowISO() },
-    { id: "p2", name: { ar: "قميص أوكسفورد", en: "Oxford Shirt" }, desc: { ar: "قميص أوكسفورد بأزرار.", en: "Button-down Oxford shirt." }, price: 790, comparePrice: 990, category: "shirts", gender: "men", images: ["https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&q=80", "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=80"], colors: ["#ffffff", "#1e293b", "#d6cbb8"], sizes: ["S", "M", "L", "XL", "XXL"], stock: 25, sold: 80, visible: true, createdAt: nowISO() },
-    { id: "p3", name: { ar: "جاكيت جينز", en: "Denim Jacket" }, desc: { ar: "جاكيت جينز كلاسيكي.", en: "Classic denim jacket." }, price: 1290, comparePrice: 0, category: "jackets", gender: "men", images: ["https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=800&q=80", "https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=800&q=80"], colors: ["#1e3a8a", "#0a0a0a"], sizes: ["M", "L", "XL"], stock: 15, sold: 60, visible: true, createdAt: nowISO() },
-    { id: "p4", name: { ar: "بنطلون تشينو", en: "Chino Pants" }, desc: { ar: "بنطلون تشينو بقصة slim.", en: "Slim-fit chino pants." }, price: 890, comparePrice: 0, category: "pants", gender: "men", images: ["https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&q=80", "https://images.unsplash.com/photo-1584865288642-42078afe6942?w=800&q=80"], colors: ["#0a0a0a", "#d6cbb8", "#1e293b"], sizes: ["30", "32", "34", "36"], stock: 30, sold: 90, visible: true, createdAt: nowISO() },
-    { id: "p5", name: { ar: "حذاء سنيكرز جلد", en: "Leather Sneakers" }, desc: { ar: "حذاء سنيكرز من الجلد.", en: "Leather sneakers." }, price: 1590, comparePrice: 1990, category: "shoes", gender: "men", images: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80", "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=80"], colors: ["#ffffff", "#0a0a0a"], sizes: ["40", "41", "42", "43", "44"], stock: 20, sold: 150, visible: true, createdAt: nowISO() },
-    { id: "p6", name: { ar: "فستان ميدي", en: "Midi Dress" }, desc: { ar: "فستان ميدي انسيابي.", en: "Flowing midi dress." }, price: 1190, comparePrice: 1490, category: "women", gender: "women", images: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=80", "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=800&q=80"], colors: ["#0a0a0a", "#d6cbb8", "#737373"], sizes: ["XS", "S", "M", "L"], stock: 18, sold: 210, visible: true, createdAt: nowISO() },
-    { id: "p7", name: { ar: "بلوزة ساتان", en: "Satin Blouse" }, desc: { ar: "بلوزة ساتان راقية.", en: "Satin blouse." }, price: 790, comparePrice: 0, category: "women", gender: "women", images: ["https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=800&q=80", "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=800&q=80"], colors: ["#ffffff", "#0a0a0a", "#1e293b"], sizes: ["XS", "S", "M", "L"], stock: 22, sold: 95, visible: true, createdAt: nowISO() },
-    { id: "p8", name: { ar: "بليزر نسائي", en: "Women Blazer" }, desc: { ar: "بليزر بقصة راقية.", en: "Tailored blazer." }, price: 1490, comparePrice: 1890, category: "jackets", gender: "women", images: ["https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=800&q=80", "https://images.unsplash.com/photo-1548126032-079a0fb0099d?w=800&q=80"], colors: ["#0a0a0a", "#d6cbb8"], sizes: ["S", "M", "L", "XL"], stock: 12, sold: 75, visible: true, createdAt: nowISO() },
-    { id: "p9", name: { ar: "حقيبة يد صغيرة", en: "Mini Handbag" }, desc: { ar: "حقيبة بسلسلة معدنية.", en: "Mini handbag with chain." }, price: 990, comparePrice: 0, category: "accessories", gender: "women", images: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800&q=80", "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?w=800&q=80"], colors: ["#0a0a0a", "#d6cbb8", "#ffffff"], sizes: ["One Size"], stock: 25, sold: 130, visible: true, createdAt: nowISO() },
-    { id: "p10", name: { ar: "تيشيرت أطفال مطبوع", en: "Kids Printed Tee" }, desc: { ar: "تيشيرت أطفال قطن.", en: "Cotton kids tee." }, price: 290, comparePrice: 390, category: "kids", gender: "kids", images: ["https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&q=80", "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=800&q=80"], colors: ["#ffffff", "#0a0a0a", "#1e293b"], sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y"], stock: 50, sold: 180, visible: true, createdAt: nowISO() },
-    { id: "p11", name: { ar: "جاكيت أطفال واقي", en: "Kids Puffer Jacket" }, desc: { ar: "جاكيت مبطن دافئ.", en: "Warm padded jacket." }, price: 790, comparePrice: 0, category: "kids", gender: "kids", images: ["https://images.unsplash.com/photo-1520006403909-838d6b92c22e?w=800&q=80", "https://images.unsplash.com/photo-1520006403909-838d6b92c22e?w=800&q=80"], colors: ["#0a0a0a", "#1e3a8a"], sizes: ["4-5Y", "6-7Y", "8-9Y"], stock: 20, sold: 55, visible: true, createdAt: nowISO() },
-    { id: "p12", name: { ar: "ساعة يد معدنية", en: "Metal Wristwatch" }, desc: { ar: "ساعة بسوار معدني.", en: "Metal strap watch." }, price: 2190, comparePrice: 2590, category: "accessories", gender: "men", images: ["https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=800&q=80", "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=800&q=80"], colors: ["#0a0a0a", "#737373"], sizes: ["One Size"], stock: 10, sold: 40, visible: true, createdAt: nowISO() }
+    { id: "p1", name: { ar: "تيشيرت قطن أساسي", en: "Essential Cotton Tee" }, desc: { ar: "تيشيرت قطن 100% بقصة مستقيمة.", en: "100% cotton tee, straight fit." }, price: 450, comparePrice: 0, category: "tshirts", gender: "men", images: ["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=70", "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=800&q=70"], colors: ["#0a0a0a", "#ffffff", "#737373"], sizes: ["S", "M", "L", "XL"], stock: 40, sold: 120, visible: true, createdAt: nowISO() },
+    { id: "p2", name: { ar: "قميص أوكسفورد", en: "Oxford Shirt" }, desc: { ar: "قميص أوكسفورد بأزرار.", en: "Button-down Oxford shirt." }, price: 790, comparePrice: 990, category: "shirts", gender: "men", images: ["https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&q=70", "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=800&q=70"], colors: ["#ffffff", "#1e293b", "#d6cbb8"], sizes: ["S", "M", "L", "XL", "XXL"], stock: 25, sold: 80, visible: true, createdAt: nowISO() },
+    { id: "p3", name: { ar: "جاكيت جينز", en: "Denim Jacket" }, desc: { ar: "جاكيت جينز كلاسيكي.", en: "Classic denim jacket." }, price: 1290, comparePrice: 0, category: "jackets", gender: "men", images: ["https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=800&q=70", "https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=800&q=70"], colors: ["#1e3a8a", "#0a0a0a"], sizes: ["M", "L", "XL"], stock: 15, sold: 60, visible: true, createdAt: nowISO() },
+    { id: "p4", name: { ar: "بنطلون تشينو", en: "Chino Pants" }, desc: { ar: "بنطلون تشينو بقصة slim.", en: "Slim-fit chino pants." }, price: 890, comparePrice: 0, category: "pants", gender: "men", images: ["https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=800&q=70", "https://images.unsplash.com/photo-1584865288642-42078afe6942?w=800&q=70"], colors: ["#0a0a0a", "#d6cbb8", "#1e293b"], sizes: ["30", "32", "34", "36"], stock: 30, sold: 90, visible: true, createdAt: nowISO() },
+    { id: "p5", name: { ar: "حذاء سنيكرز جلد", en: "Leather Sneakers" }, desc: { ar: "حذاء سنيكرز من الجلد.", en: "Leather sneakers." }, price: 1590, comparePrice: 1990, category: "shoes", gender: "men", images: ["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=70", "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800&q=70"], colors: ["#ffffff", "#0a0a0a"], sizes: ["40", "41", "42", "43", "44"], stock: 20, sold: 150, visible: true, createdAt: nowISO() },
+    { id: "p6", name: { ar: "فستان ميدي", en: "Midi Dress" }, desc: { ar: "فستان ميدي انسيابي.", en: "Flowing midi dress." }, price: 1190, comparePrice: 1490, category: "women", gender: "women", images: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800&q=70", "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=800&q=70"], colors: ["#0a0a0a", "#d6cbb8", "#737373"], sizes: ["XS", "S", "M", "L"], stock: 18, sold: 210, visible: true, createdAt: nowISO() },
+    { id: "p7", name: { ar: "بلوزة ساتان", en: "Satin Blouse" }, desc: { ar: "بلوزة ساتان راقية.", en: "Satin blouse." }, price: 790, comparePrice: 0, category: "women", gender: "women", images: ["https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=800&q=70", "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=800&q=70"], colors: ["#ffffff", "#0a0a0a", "#1e293b"], sizes: ["XS", "S", "M", "L"], stock: 22, sold: 95, visible: true, createdAt: nowISO() },
+    { id: "p8", name: { ar: "بليزر نسائي", en: "Women Blazer" }, desc: { ar: "بليزر بقصة راقية.", en: "Tailored blazer." }, price: 1490, comparePrice: 1890, category: "jackets", gender: "women", images: ["https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=800&q=70", "https://images.unsplash.com/photo-1548126032-079a0fb0099d?w=800&q=70"], colors: ["#0a0a0a", "#d6cbb8"], sizes: ["S", "M", "L", "XL"], stock: 12, sold: 75, visible: true, createdAt: nowISO() },
+    { id: "p9", name: { ar: "حقيبة يد صغيرة", en: "Mini Handbag" }, desc: { ar: "حقيبة بسلسلة معدنية.", en: "Mini handbag with chain." }, price: 990, comparePrice: 0, category: "accessories", gender: "women", images: ["https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=800&q=70", "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?w=800&q=70"], colors: ["#0a0a0a", "#d6cbb8", "#ffffff"], sizes: ["One Size"], stock: 25, sold: 130, visible: true, createdAt: nowISO() },
+    { id: "p10", name: { ar: "تيشيرت أطفال مطبوع", en: "Kids Printed Tee" }, desc: { ar: "تيشيرت أطفال قطن.", en: "Cotton kids tee." }, price: 290, comparePrice: 390, category: "kids", gender: "kids", images: ["https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=800&q=70", "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=800&q=70"], colors: ["#ffffff", "#0a0a0a", "#1e293b"], sizes: ["2-3Y", "4-5Y", "6-7Y", "8-9Y"], stock: 50, sold: 180, visible: true, createdAt: nowISO() },
+    { id: "p11", name: { ar: "جاكيت أطفال واقي", en: "Kids Puffer Jacket" }, desc: { ar: "جاكيت مبطن دافئ.", en: "Warm padded jacket." }, price: 790, comparePrice: 0, category: "kids", gender: "kids", images: ["https://images.unsplash.com/photo-1520006403909-838d6b92c22e?w=800&q=70", "https://images.unsplash.com/photo-1520006403909-838d6b92c22e?w=800&q=70"], colors: ["#0a0a0a", "#1e3a8a"], sizes: ["4-5Y", "6-7Y", "8-9Y"], stock: 20, sold: 55, visible: true, createdAt: nowISO() },
+    { id: "p12", name: { ar: "ساعة يد معدنية", en: "Metal Wristwatch" }, desc: { ar: "ساعة بسوار معدني.", en: "Metal strap watch." }, price: 2190, comparePrice: 2590, category: "accessories", gender: "men", images: ["https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=800&q=70", "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=800&q=70"], colors: ["#0a0a0a", "#737373"], sizes: ["One Size"], stock: 10, sold: 40, visible: true, createdAt: nowISO() }
   ].map((p) => ({ ...p, __demo: true }));
   const CATEGORIES = [
-    { id: "men", name: { ar: "رجالي", en: "Men" }, image: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=600&q=80", order: 1 },
-    { id: "women", name: { ar: "حريمي", en: "Women" }, image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&q=80", order: 2 },
-    { id: "kids", name: { ar: "أطفال", en: "Kids" }, image: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=600&q=80", order: 3 },
-    { id: "tshirts", name: { ar: "تيشيرتات", en: "T-Shirts" }, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80", order: 4 },
-    { id: "shirts", name: { ar: "قمصان", en: "Shirts" }, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=80", order: 5 },
-    { id: "pants", name: { ar: "بناطيل", en: "Pants" }, image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&q=80", order: 6 },
-    { id: "jackets", name: { ar: "جاكيتات", en: "Jackets" }, image: "https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&q=80", order: 7 },
-    { id: "shoes", name: { ar: "أحذية", en: "Shoes" }, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80", order: 8 },
-    { id: "accessories", name: { ar: "إكسسوارات", en: "Accessories" }, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80", order: 9 }
+    { id: "men", name: { ar: "رجالي", en: "Men" }, image: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=600&q=70", order: 1 },
+    { id: "women", name: { ar: "حريمي", en: "Women" }, image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&q=70", order: 2 },
+    { id: "kids", name: { ar: "أطفال", en: "Kids" }, image: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?w=600&q=70", order: 3 },
+    { id: "tshirts", name: { ar: "تيشيرتات", en: "T-Shirts" }, image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=70", order: 4 },
+    { id: "shirts", name: { ar: "قمصان", en: "Shirts" }, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=70", order: 5 },
+    { id: "pants", name: { ar: "بناطيل", en: "Pants" }, image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&q=70", order: 6 },
+    { id: "jackets", name: { ar: "جاكيتات", en: "Jackets" }, image: "https://images.unsplash.com/photo-1551537482-f2075a1d41f2?w=600&q=70", order: 7 },
+    { id: "shoes", name: { ar: "أحذية", en: "Shoes" }, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=70", order: 8 },
+    { id: "accessories", name: { ar: "إكسسوارات", en: "Accessories" }, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=70", order: 9 }
   ];
   const DB = {
     isDemo: !!window.MRVN_IS_DEMO,
@@ -1150,7 +1152,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
             this.firestore.settings({ experimentalAutoDetectLongPolling: true, merge: true });
           } catch (e) {
           }
-          this.auth = firebase.auth();
+          this.auth = firebase.auth ? firebase.auth() : null;
         } catch (e) {
           console.error("[MRVN] Firebase init failed:", e);
           this.isDemo = true;
@@ -1503,18 +1505,29 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     }
   };
   const lang = () => document.body.dataset.lang || "ar";
-  const productName = (p) => {
-    var _a, _b, _c;
-    return ((_a = p == null ? void 0 : p.name) == null ? void 0 : _a[lang()]) || ((_b = p == null ? void 0 : p.name) == null ? void 0 : _b.ar) || ((_c = p == null ? void 0 : p.name) == null ? void 0 : _c.en) || "";
+  const __pk = (m) => {
+    const l = lang();
+    return (l === "ar" ? m == null ? void 0 : m.ar : (m == null ? void 0 : m[l]) || (m == null ? void 0 : m.en)) || (m == null ? void 0 : m.ar) || (m == null ? void 0 : m.en) || "";
   };
-  const productDesc = (p) => {
-    var _a, _b, _c;
-    return ((_a = p == null ? void 0 : p.desc) == null ? void 0 : _a[lang()]) || ((_b = p == null ? void 0 : p.desc) == null ? void 0 : _b.ar) || ((_c = p == null ? void 0 : p.desc) == null ? void 0 : _c.en) || "";
+  const GOVTR = { "القاهرة": { "en": "Cairo", "tr": "Kahire" }, "الجيزة": { "en": "Giza", "tr": "Giza" }, "الإسكندرية": { "en": "Alexandria", "tr": "İskenderiye" }, "الدقهلية": { "en": "Dakahlia", "tr": "Dakahliye" }, "البحر الأحمر": { "en": "Red Sea", "tr": "Kızıldeniz" }, "البحيرة": { "en": "Beheira", "tr": "Buhayra" }, "الفيوم": { "en": "Faiyum", "tr": "Fayyum" }, "الغربية": { "en": "Gharbia", "tr": "Garbiye" }, "الإسماعيلية": { "en": "Ismailia", "tr": "İsmailiye" }, "المنوفية": { "en": "Monufia", "tr": "Münufiye" }, "المنيا": { "en": "Minya", "tr": "Minya" }, "القليوبية": { "en": "Qalyubia", "tr": "Kalyubiye" }, "الوادي الجديد": { "en": "New Valley", "tr": "Yeni Vadi" }, "السويس": { "en": "Suez", "tr": "Süveyş" }, "الشرقية": { "en": "Sharqia", "tr": "Şarkiye" }, "أسوان": { "en": "Aswan", "tr": "Asvan" }, "أسيوط": { "en": "Asyut", "tr": "Asyut" }, "بني سويف": { "en": "Beni Suef", "tr": "Beni Suef" }, "بورسعيد": { "en": "Port Said", "tr": "Port Said" }, "دمياط": { "en": "Damietta", "tr": "Dimyat" }, "جنوب سيناء": { "en": "South Sinai", "tr": "Güney Sina" }, "كفر الشيخ": { "en": "Kafr El Sheikh", "tr": "Kafr eş-Şeyh" }, "مطروح": { "en": "Matrouh", "tr": "Matruh" }, "الأقصر": { "en": "Luxor", "tr": "Luksor" }, "قنا": { "en": "Qena", "tr": "Kena" }, "شمال سيناء": { "en": "North Sinai", "tr": "Kuzey Sina" }, "سوهاج": { "en": "Sohag", "tr": "Sohag" } };
+  const MLOC = (o, f) => {
+    o = o || {};
+    const l = document.body.dataset.lang || "ar";
+    if (l === "ar") return o[f] || "";
+    const c = l === "tr" ? "Tr" : "En";
+    return o[f + c] || (l === "tr" ? o[f + "En"] : "") || o[f] || "";
   };
-  const categoryName = (c) => {
-    var _a, _b, _c;
-    return ((_a = c == null ? void 0 : c.name) == null ? void 0 : _a[lang()]) || ((_b = c == null ? void 0 : c.name) == null ? void 0 : _b.ar) || ((_c = c == null ? void 0 : c.name) == null ? void 0 : _c.en) || "";
+  const NAMELOC = (o) => {
+    o = o || {};
+    const l = document.body.dataset.lang || "ar";
+    if (l === "ar") return o.name || "";
+    const c = l === "tr" ? "Tr" : "En";
+    return o["name" + c] || GOVTR[o.name] && GOVTR[o.name][l] || l === "tr" && o.nameEn || o.name || "";
   };
+  window.MLOC = MLOC;
+  const productName = (p) => __pk(p == null ? void 0 : p.name);
+  const productDesc = (p) => __pk(p == null ? void 0 : p.desc);
+  const categoryName = (c) => __pk(c == null ? void 0 : c.name);
   const productCardHTML = (p) => {
     var _a;
     const sale = p.comparePrice && p.comparePrice > p.price;
@@ -1797,8 +1810,18 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
   const renderCheckout = () => {
     if (needLogin()) return;
     const gov = $("#co-gov");
+    if (gov && gov.dataset.l && gov.dataset.l !== lang() && gov.options.length) {
+      const pv = gov.value;
+      gov.innerHTML = "";
+      gov.dataset.pv = pv;
+    }
     if (gov && !gov.options.length) {
-      gov.innerHTML = `<option value="">—</option>` + GOVS.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+      gov.dataset.l = lang();
+      gov.innerHTML = `<option value="">—</option>` + GOVS.map((g) => `<option value="${esc(g.id)}">${esc(NAMELOC(g))}</option>`).join("");
+    }
+    if (gov.dataset.pv) {
+      gov.value = gov.dataset.pv;
+      delete gov.dataset.pv;
     }
     if (Auth.current) {
       const n = $("#co-name"), p = $("#co-phone");
@@ -1858,7 +1881,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       };
     }
     const prev = State.areaName || Store.get("area", "");
-    el.innerHTML = '<option value="">' + esc(L2("اختر منطقة التوصيل", "Choose delivery area")) + "</option>" + A.map((a) => '<option value="' + esc(a.name) + '">' + esc(a.name) + " — " + esc(money(Number(a.fee) || 0)) + "</option>").join("");
+    el.innerHTML = '<option value="">' + esc(L2("اختر منطقة التوصيل", "Choose delivery area")) + "</option>" + A.map((a) => '<option value="' + esc(a.name) + '">' + esc(NAMELOC(a)) + " — " + esc(money(Number(a.fee) || 0)) + "</option>").join("");
     if (prev && A.some((a) => a.name === prev)) {
       el.value = prev;
       State.areaName = prev;
@@ -1979,18 +2002,35 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       }
     }
   };
-  const routes = { home: () => renderHome(), categories: () => renderCategories(), category: (id) => renderCategory(id), product: (id) => renderProduct(id), search: () => renderSearch(), cart: () => renderCart(), checkout: () => renderCheckout(), success: () => {
-  }, account: () => {
+  const routes = { home: () => renderHome(), categories: () => renderCategories(), category: (id) => renderCategory(id), product: (id) => renderProduct(id), search: () => renderSearch(), cart: () => renderCart(), checkout: async () => {
+    await ensureAuth();
+    renderCheckout();
+  }, success: () => {
+  }, account: async () => {
+    await ensureAuth();
     renderAccount();
     verifyNote();
-  }, login: () => {
-  }, register: () => {
-  }, orders: () => renderOrders(), wishlist: () => renderWishlist(), profile: () => renderProfile(), about: () => {
+  }, login: () => ensureAuth(), register: () => ensureAuth(), orders: async () => {
+    await ensureAuth();
+    renderOrders();
+  }, wishlist: () => renderWishlist(), profile: async () => {
+    await ensureAuth();
+    renderProfile();
+  }, about: () => {
   }, contact: () => renderContact(), faq: () => {
   }, returns: () => {
   }, privacy: () => {
-  }, language: () => markLang(), posts: () => window.__renderPosts && window.__renderPosts(), report: () => {
-  }, chat: () => window.__renderChat && window.__renderChat() };
+  }, language: () => markLang(), posts: () => {
+    window.__renderPosts && window.__renderPosts();
+    ensureAuth().then((g) => {
+      if (g && Auth.current && /^#\/?posts/.test(location.hash) && window.__renderPosts) window.__renderPosts();
+    }).catch(() => {
+    });
+  }, report: () => {
+  }, chat: async () => {
+    await ensureAuth();
+    window.__renderChat && window.__renderChat();
+  } };
   const NAVMAP = { language: "account", login: "account", register: "account", orders: "account", wishlist: "account", profile: "account", about: "account", contact: "account", chat: "account", faq: "account", returns: "account", privacy: "account", product: "categories", category: "categories", checkout: "cart", search: "categories" };
   const setActiveNav = (name) => {
     name = NAVMAP[name] || name;
@@ -2223,7 +2263,12 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
     document.addEventListener("click", (e) => {
       const b = e.target.closest && e.target.closest("[data-setlang]");
-      if (b) setLang(b.dataset.setlang);
+      if (!b) return;
+      setLang(b.dataset.setlang);
+      if (/^#\/?language/.test(location.hash)) {
+        window.__rep = true;
+        location.replace("#/home");
+      }
     });
     const openSearch = () => {
       $("#search-overlay").hidden = false;
@@ -2613,6 +2658,11 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       console.warn(e);
     }
     try {
+      window.__lastSet && window.__reapply && window.__reapply();
+    } catch (e) {
+      console.warn(e);
+    }
+    try {
       window.__labels && window.__labels();
     } catch (e) {
     }
@@ -2626,7 +2676,43 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       console.warn(e);
     }
   };
-  const init = async () => {
+  const hideSplash = (ms) => setTimeout(() => {
+    const s = $("#splash");
+    if (s) {
+      s.classList.add("is-hidden");
+      s.setAttribute("aria-hidden", "true");
+    }
+  }, ms);
+  let __authP = null;
+  const ensureAuth = () => {
+    if (DB.isDemo) return Promise.resolve(true);
+    if (DB.auth) return Promise.resolve(true);
+    if (__authP) return __authP;
+    __authP = new Promise((res) => {
+      if (!window.__fbAuth) return res(false);
+      window.__fbAuth(async (g) => {
+        if (!g) {
+          __authP = null;
+          return res(false);
+        }
+        try {
+          DB.auth = firebase.auth();
+          await Auth.init();
+          try {
+            updateBadges();
+          } catch (e) {
+          }
+          res(true);
+        } catch (e) {
+          console.warn("ensureAuth", e);
+          __authP = null;
+          res(false);
+        }
+      });
+    });
+    return __authP;
+  };
+  const paint = () => {
     let savedLang = "ar";
     try {
       const sl = Store.get("lang", "ar");
@@ -2643,18 +2729,38 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     const y = $("#year");
     if (y) y.textContent = (/* @__PURE__ */ new Date()).getFullYear();
     try {
-      await Promise.race([DB.init(), new Promise(function(r) {
-        setTimeout(r, 6e3);
-      })]);
-      let cc = null;
       if (!DB.isDemo) {
-        try {
-          cc = JSON.parse(localStorage.getItem("mrvn_cat_cache"));
-        } catch (e) {
+        const cc = JSON.parse(localStorage.getItem("mrvn_cat_cache"));
+        if (cc && Array.isArray(cc[0]) && Array.isArray(cc[1])) {
+          applyCatalog(cc[0], cc[1]);
+          window.__catShown = true;
         }
       }
-      if (cc && Array.isArray(cc[0]) && Array.isArray(cc[1])) applyCatalog(cc[0], cc[1]);
-      else {
+    } catch (e) {
+    }
+    bindGlobal();
+    updateBadges();
+    if (!location.hash) location.hash = "#/home";
+    if (/^#\/(language|account)/.test(location.hash)) {
+      window.__rep = true;
+      location.replace("#/home");
+    }
+    navigate();
+    if (window.__catShown) hideSplash(250);
+  };
+  const init = async () => {
+    try {
+      await DB.init();
+      if (DB.isDemo) {
+        if (!window.__catShown) {
+          applyCatalog(Store.get("products", []), Store.get("categories", []));
+          window.__catShown = true;
+          navigate();
+        }
+        hideSplash(300);
+        return;
+      }
+      if (!window.__catShown) {
         var _tm = function(p, f) {
           return Promise.race([p.catch(function() {
             return f;
@@ -2667,6 +2773,9 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         var _pp = DB.listProducts(), _cp = DB.listCategories();
         var _r = await Promise.all([_tm(_pp, []), _tm(_cp, [])]);
         applyCatalog(_r[0], _r[1]);
+        window.__catShown = true;
+        navigate();
+        hideSplash(300);
         setTimeout(function() {
           if (!window.__catOk) {
             try {
@@ -2695,44 +2804,22 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       if (!DB.isDemo) {
         DB.isDemo = true;
         DB.seedDemo();
-        applyCatalog(Store.get("products", []), Store.get("categories", []));
-      }
-    }
-    try {
-      var _ap = Auth.init();
-      await Promise.race([_ap, new Promise(function(r) {
-        setTimeout(r, 1200);
-      })]);
-      _ap.then(function() {
-        try {
-          updateBadges();
-          refreshView();
-        } catch (e) {
+        if (!window.__catShown) {
+          applyCatalog(Store.get("products", []), Store.get("categories", []));
+          window.__catShown = true;
+          navigate();
         }
-      }).catch(function(e) {
-        console.warn("auth late", e);
-      });
-    } catch (e) {
-      console.error("[MRVN] auth init", e);
-    }
-    bindGlobal();
-    updateBadges();
-    if (!location.hash) location.hash = "#/home";
-    navigate();
-    setTimeout(() => {
-      const s = $("#splash");
-      if (s) {
-        s.classList.add("is-hidden");
-        s.setAttribute("aria-hidden", "true");
+        hideSplash(300);
       }
-    }, 120);
+    }
   };
-  window.MRVN = { DB, Auth, State, t, money, I18N, applyI18n, toast, live, refreshView };
+  window.MRVN = { DB, Auth, State, t, money, I18N, applyI18n, toast, live, refreshView, ensureAuth };
   window.__startApp = function() {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-    else init();
+    init();
   };
   if (window.__goReady) window.__startApp();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint);
+  else paint();
 })();
 </script>
 <!-- POSTS -->
@@ -2904,6 +2991,10 @@ window.addEventListener("error", function(ev) {
     b.classList.toggle("on", on);
     b.textContent = on ? L2("تتابعه", "Following") : L2("متابعة", "Follow");
     b.onclick = async () => {
+      try {
+        await MRVN.ensureAuth();
+      } catch (e) {
+      }
       const cu = window.MRVN && MRVN.Auth && MRVN.Auth.current;
       if (!cu || !cu.uid) {
         location.hash = "#/login";
@@ -2926,7 +3017,7 @@ window.addEventListener("error", function(ev) {
   const offerHTML = (o) => {
     if (!o.offerEnd && !o.offerBadge) return "";
     const A = L() === "ar";
-    return `<div class="xp-offer">${o.offerBadge ? `<div style="display:inline-block;background:#c81e1e;color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;margin-bottom:6px">${esc(o.offerBadge)}</div>` : ""}${o.offerEnd ? `<div class="post__date">${L2("ينتهي العرض خلال", "Offer ends in")}</div><div class="cdown" data-cd="${esc(o.offerEnd)}" style="font-weight:800;font-size:20px;direction:ltr">--:--:--</div>` : ""}</div>`;
+    return `<div class="xp-offer">${o.offerBadge ? `<div style="display:inline-block;background:#c81e1e;color:#fff;border-radius:99px;padding:2px 14px;font-weight:800;margin-bottom:6px">${esc(MLOC(o, "offerBadge"))}</div>` : ""}${o.offerEnd ? `<div class="post__date">${L2("ينتهي العرض خلال", "Offer ends in")}</div><div class="cdown" data-cd="${esc(o.offerEnd)}" style="font-weight:800;font-size:20px;direction:ltr">--:--:--</div>` : ""}</div>`;
   };
   const cdTick = () => document.querySelectorAll("[data-cd]").forEach((el) => {
     const d = new Date(el.dataset.cd).getTime() - Date.now();
@@ -2942,6 +3033,7 @@ window.addEventListener("error", function(ev) {
   setInterval(cdTick, 1e3);
   async function render(keep) {
     if (!isPosts()) return;
+    if (window.__startPostsLive) window.__startPostsLive();
     const { posts, replies, likes, set, err, demo, project } = await data();
     applyShop(set);
     const p = set.profile || { name: "MRVN" };
@@ -2949,7 +3041,7 @@ window.addEventListener("error", function(ev) {
     document.querySelectorAll(".bottom-nav__item").forEach((x) => x.classList.toggle("is-active", x.dataset.nav === "posts"));
     $("#pg-cover").innerHTML = p.cover ? `<img src="${esc(p.cover)}" alt="">` : "";
     $("#pg-av").innerHTML = avatar(p);
-    $("#pg-nm").innerHTML = '<span class="nm">' + esc(p.name || "MRVN") + "</span>" + (p.verified ? VBG : "");
+    $("#pg-nm").innerHTML = '<span class="nm">' + esc(MLOC(p, "name") || "MRVN") + "</span>" + (p.verified ? VBG : "");
     $("#x-fl").textContent = L2("متابع", "Followers");
     $("#x-pl").textContent = L2("منشور", "Posts");
     $("#x-pc").textContent = posts.length;
@@ -2957,7 +3049,7 @@ window.addEventListener("error", function(ev) {
     startFol();
     updFol();
     $("#pg-handle").textContent = p.handle ? String(p.handle).charAt(0) === "@" ? p.handle : "@" + p.handle : "";
-    $("#pg-bio").textContent = p.bio || "";
+    $("#pg-bio").textContent = MLOC(p, "bio");
     const list = posts.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     const loc = L() === "ar" ? "ar-EG" : "en-US";
     const handle = p.handle ? String(p.handle).charAt(0) === "@" ? p.handle : "@" + p.handle : "";
@@ -2966,9 +3058,9 @@ window.addEventListener("error", function(ev) {
     $("#pg-feed").innerHTML = list.map((o) => {
       const rs = replies.filter((r) => r.postId === o.id).sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
       const lk = likes.some((x) => x.id === o.id + "_" + dev());
-      return `<article class="xp" data-post="${esc(o.id)}">${o.pinned ? `<div class="xp-pin">${L2("منشور مثبّت", "Pinned post")}</div>` : ""}<div class="xp-in"><div class="xp-av">${avatar(p)}</div><div class="xp-main"><div class="xp-h"><span class="nm">${esc(p.name || "MRVN")}</span>${p.verified ? VBG : ""}${handle ? `<span class="xp-s" dir="ltr">${esc(handle)}</span>` : ""}<span class="xp-s">·</span><span class="xp-s">${ago(o.createdAt, loc)}</span></div>${o.text ? `<div class="xp-t">${esc(o.text)}</div>` : ""}${(o.images || []).length ? `<div class="xp-imgs">${o.images.map((x) => `<img src="${esc(x)}" alt="" loading="lazy">`).join("")}</div>` : ""}${offerHTML(o)}${o.productId ? `<a class="xp-buy" href="#/product/${esc(o.productId)}">${L2("اشتري الآن", "Buy now")}</a>` : ""}
+      return `<article class="xp" data-post="${esc(o.id)}">${o.pinned ? `<div class="xp-pin">${L2("منشور مثبّت", "Pinned post")}</div>` : ""}<div class="xp-in"><div class="xp-av">${avatar(p)}</div><div class="xp-main"><div class="xp-h"><span class="nm">${esc(MLOC(p, "name") || "MRVN")}</span>${p.verified ? VBG : ""}${handle ? `<span class="xp-s" dir="ltr">${esc(handle)}</span>` : ""}<span class="xp-s">·</span><span class="xp-s">${ago(o.createdAt, loc)}</span></div>${MLOC(o, "text") ? `<div class="xp-t">${esc(MLOC(o, "text"))}</div>` : ""}${(o.images || []).length ? `<div class="xp-imgs">${o.images.map((x) => `<img src="${esc(x)}" alt="" loading="lazy">`).join("")}</div>` : ""}${offerHTML(o)}${o.productId ? `<a class="xp-buy" href="#/product/${esc(o.productId)}">${L2("اشتري الآن", "Buy now")}</a>` : ""}
    <div class="xp-bar"><button type="button" class="cm" data-rp="${esc(o.id)}" aria-label="${tx("comment")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>${rs.length}</span></button><button type="button" class="sh" data-share="${esc(o.id)}" aria-label="share">${SH}</button><button type="button" class="lk ${lk ? "on" : ""}" data-like="${esc(o.id)}" aria-label="${tx("like")}"><svg viewBox="0 0 24 24" width="19" height="19" fill="${lk ? "#e0245e" : "none"}" stroke="${lk ? "#e0245e" : "currentColor"}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.5 1.1 5.5 3.2C14 6.1 15.5 5 17.5 5 21 5 22.8 8.6 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><span>${likes.filter((x) => x.postId === o.id).length}</span></button></div>
-   <div class="xp-cm" data-cm="${esc(o.id)}" ${openCm.has(o.id) ? "" : "hidden"}>${rs.length ? "" : `<div class="post__date">${L2("لا توجد تعليقات بعد", "No comments yet")}</div>`}${rs.map((r) => `<div class="xp-ci"><div class="cn"><span>${esc(r.name)}</span>${r.verified ? VB : ""}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.text)}</div><small>${ago(r.createdAt, loc)}</small>${r.ownerReply && r.ownerReply.text ? `<div style="margin-top:8px;margin-inline-start:10px;padding:8px 10px;background:#fff;border-radius:10px;border-inline-start:3px solid #1d88e0"><div class="cn"><span>${esc(p.name || "MRVN")}</span>${VBG}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.ownerReply.text)}</div><small>${ago(r.ownerReply.createdAt, loc)}</small></div>` : ""}</div>`).join("")}
+   <div class="xp-cm" data-cm="${esc(o.id)}" ${openCm.has(o.id) ? "" : "hidden"}>${rs.length ? "" : `<div class="post__date">${L2("لا توجد تعليقات بعد", "No comments yet")}</div>`}${rs.map((r) => `<div class="xp-ci"><div class="cn"><span>${esc(r.name)}</span>${r.verified ? VB : ""}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.text)}</div><small>${ago(r.createdAt, loc)}</small>${r.ownerReply && r.ownerReply.text ? `<div style="margin-top:8px;margin-inline-start:10px;padding:8px 10px;background:#fff;border-radius:10px;border-inline-start:3px solid #1d88e0"><div class="cn"><span>${esc(MLOC(p, "name") || "MRVN")}</span>${VBG}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(r.ownerReply.text)}</div><small>${ago(r.ownerReply.createdAt, loc)}</small></div>` : ""}</div>`).join("")}
    <form class="rp__form" data-form="${esc(o.id)}">${canCm ? `<div class="post__date">${L2("هتعلق باسم", "Commenting as")}: <b>${esc(MRVN.Auth.current.name || "")}</b></div><textarea name="text" rows="2" maxlength="500" placeholder="${tx("msg")}"></textarea><button class="btn btn--dark" type="submit">${tx("send")}</button>` : `<a href="#/login" class="btn btn--dark" style="display:block;text-align:center">${L2("سجّل دخول عشان تعلّق", "Sign in to comment")}</a>`}</form></div></div></div></article>`;
     }).join("");
     document.querySelectorAll("[data-like]").forEach((b) => b.onclick = async () => {
@@ -2988,7 +3080,7 @@ window.addEventListener("error", function(ev) {
       const o = list.find((x) => x.id === b.dataset.share);
       if (!o) return;
       const url = location.href.split("#")[0] + "#/posts";
-      const text = (o.text || "").slice(0, 200);
+      const text = (MLOC(o, "text") || "").slice(0, 200);
       try {
         if (navigator.share) {
           await navigator.share({ title: p.name || "MRVN", text, url });
@@ -3546,8 +3638,14 @@ window.addEventListener("error", function(ev) {
   function applyContent(set) {
     const M = window.MRVN;
     if (!M) return;
+    window.__lastSet = set;
+    const LG = document.body.dataset.lang || "ar";
+    const PGK = (pg2, k) => {
+      const v = LG === "ar" ? pg2[k] : pg2[k + "_" + LG] || pg2[k + "_en"];
+      return v || pg2[k] || "";
+    };
     const c = set.content || {};
-    ["ar", "en"].forEach((l) => Object.entries(c[l] || {}).forEach(([k, v]) => {
+    ["ar", "en", "tr"].forEach((l) => Object.entries(c[l] || {}).forEach(([k, v]) => {
       if (v && M.I18N[l]) M.I18N[l][k] = v;
     }));
     const hide = set.hide || [];
@@ -3562,13 +3660,13 @@ window.addEventListener("error", function(ev) {
       const el = document.querySelector(sel);
       if (!el) return;
       if (el.dataset.def === void 0) el.dataset.def = el.innerHTML;
-      const v = (pg[k] || "").trim();
+      const v = PGK(pg, k).trim();
       el.innerHTML = v ? v.split(/\n+/).filter(Boolean).map((x) => "<p>" + esc(x) + "</p>").join("") : el.dataset.def;
     });
     const fq = document.querySelector("#page-faq .faq");
     if (fq) {
       if (fq.dataset.def === void 0) fq.dataset.def = fq.innerHTML;
-      const lines = (pg.faq || "").split(/\n+/).map((x) => x.split("|")).filter((a) => a.length >= 2 && a[0].trim());
+      const lines = PGK(pg, "faq").split(/\n+/).map((x) => x.split("|")).filter((a) => a.length >= 2 && a[0].trim());
       fq.innerHTML = lines.length ? lines.map((a) => "<details><summary>" + esc(a[0].trim()) + "</summary><p>" + esc(a.slice(1).join("|").trim()) + "</p></details>").join("") : fq.dataset.def;
     }
     const im = set.images || {};
@@ -3596,6 +3694,9 @@ window.addEventListener("error", function(ev) {
       cl.style.display = "none";
     }
   }
+  window.__reapply = () => {
+    if (window.__lastSet) applyContent(window.__lastSet);
+  };
   ready().then(async () => {
     const { set } = await data();
     applyShop(set);
@@ -3657,11 +3758,17 @@ window.addEventListener("error", function(ev) {
       }
       rp();
     }, (e) => console.error(e));
-    [["posts", "p"], ["post_replies", "r"], ["post_likes", "l"]].forEach(([c, k]) => f.collection(c).onSnapshot((s) => {
-      LIVE[k] = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-      LIVE.ok[k] = true;
-      rp();
-    }, (e) => console.error(e)));
+    let plOn = false;
+    window.__startPostsLive = function() {
+      if (plOn) return;
+      plOn = true;
+      [["posts", "p"], ["post_replies", "r"], ["post_likes", "l"]].forEach(([c, k]) => f.collection(c).onSnapshot((s) => {
+        LIVE[k] = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        LIVE.ok[k] = true;
+        rp();
+      }, (e) => console.error(e)));
+    };
+    if (isPosts()) window.__startPostsLive();
   });
   const SUB = ["language", "chat", "report", "orders", "wishlist", "profile", "about", "contact", "faq", "returns", "privacy", "login", "register"];
   var stk = [location.hash || "#/home"];
