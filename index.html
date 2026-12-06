@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v44 --><meta name="mrvn-build" content="v44"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
+<head><!-- MRVN store v45 --><meta name="mrvn-build" content="v45"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1346,9 +1346,11 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
   };
   const Auth = {
     current: null,
+    resolved: false,
     async init() {
       if (DB.isDemo) {
         this.current = Store.get("session", null);
+        this.resolved = true;
         return;
       }
       return new Promise((resolve) => {
@@ -1368,6 +1370,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
             if (this.current && this.current.uid === u.uid && this.current.name && !profile) return;
             this.current = { uid: u.uid, email: u.email, name: (profile == null ? void 0 : profile.name) || (this.current && this.current.uid === u.uid ? this.current.name : "") || "", phone: (profile == null ? void 0 : profile.phone) || (this.current && this.current.uid === u.uid ? this.current.phone : "") || "", role: (profile == null ? void 0 : profile.role) || "customer", verified: !!(profile == null ? void 0 : profile.verified) };
           } finally {
+            this.resolved = true;
             resolve();
           }
         });
@@ -1421,6 +1424,10 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       return this.current;
     },
     async logout() {
+      try {
+        localStorage.removeItem("mrvn_fol");
+      } catch (e) {
+      }
       if (DB.isDemo) {
         this.current = null;
         Store.remove("session");
@@ -2896,7 +2903,21 @@ window.addEventListener("error", function(ev) {
   const ls = (k, v) => localStorage.setItem("mrvn_" + k, JSON.stringify(v));
   const LIVE = { ok: {}, sg: "" };
   const openCm = /* @__PURE__ */ new Set();
-  const FOL = { ids: /* @__PURE__ */ new Set(), on: false };
+  const FOL = { ids: /* @__PURE__ */ new Set(), on: false, got: false };
+  const folCacheGet = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem("mrvn_fol"));
+      return c && typeof c === "object" ? c : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const folCacheSet = (uid, on, count) => {
+    try {
+      localStorage.setItem("mrvn_fol", JSON.stringify({ uid: uid || "", on: !!on, count: count || 0 }));
+    } catch (e) {
+    }
+  };
   let __dataP = null;
   async function data() {
     const D = await ready();
@@ -3007,9 +3028,15 @@ window.addEventListener("error", function(ev) {
   async function startFol() {
     if (FOL.on) return;
     const D = await ready();
-    if (!D || D.isDemo || !D.firestore) return;
+    if (!D || !D.firestore) return;
+    if (D.isDemo) {
+      FOL.got = true;
+      if (isPosts()) updFol();
+      return;
+    }
     FOL.on = true;
     D.firestore.collection("followers").onSnapshot((sn) => {
+      FOL.got = true;
       FOL.ids = new Set(sn.docs.map((d) => d.id));
       if (isPosts()) updFol();
     }, (e) => console.warn("followers", e.code));
@@ -3018,8 +3045,18 @@ window.addEventListener("error", function(ev) {
     const c = $("#x-fc"), b = $("#x-follow");
     if (!c || !b) return;
     const u = window.MRVN && MRVN.Auth && MRVN.Auth.current;
-    const on = !!(u && FOL.ids.has(u.uid));
-    c.textContent = FOL.ids.size;
+    let on, count;
+    const A = window.MRVN && MRVN.Auth, cc0 = folCacheGet();
+    if (FOL.got && (A && A.resolved || !cc0)) {
+      on = !!(u && FOL.ids.has(u.uid));
+      count = FOL.ids.size;
+      if (u) folCacheSet(u.uid, on, count);
+    } else {
+      const cc = folCacheGet();
+      on = !!(cc && cc.on && (!(MRVN.Auth && MRVN.Auth.resolved) || u && cc.uid === u.uid));
+      count = cc && typeof cc.count === "number" ? cc.count : 0;
+    }
+    c.textContent = count;
     b.classList.toggle("on", on);
     b.textContent = on ? L2("تتابعه", "Following") : L2("متابعة", "Follow");
     b.onclick = async () => {
