@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v43 --><meta name="mrvn-build" content="v43">
+<head><!-- MRVN store v44 --><meta name="mrvn-build" content="v44"><style id="shop-gate">body:not(.shop-ready) .hero__media img,body:not(.shop-ready) .hero__content,body:not(.shop-ready) .banner-offer__media img,body:not(.shop-ready) .banner-offer__content,body:not(.shop-ready) .split-banner img,body:not(.shop-ready) .split-banner__content{visibility:hidden}body:not(.shop-ready) .hero__media,body:not(.shop-ready) .banner-offer__media,body:not(.shop-ready) .split-banner{background:#eee}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -782,23 +782,28 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
   } catch (e2) {
   }
 }
-setTimeout(function() {
-  try {
-    if (/[?&]b=/.test(location.search)) return;
-    var cur = "";
-    var mt = document.querySelector('meta[name="mrvn-build"]');
-    if (mt) cur = mt.content;
-    if (!cur) return;
-    fetch(location.pathname, { cache: "no-store" }).then(function(r) {
-      return r.text();
-    }).then(function(t) {
-      var m = t.match(/name="mrvn-build" content="([^"]+)"/);
-      if (m && m[1] !== cur) location.replace(location.pathname + "?b=" + encodeURIComponent(m[1]) + location.hash);
-    }).catch(function() {
-    });
-  } catch (e) {
+(function() {
+  function vc() {
+    try {
+      if (/[?&]b=/.test(location.search)) return;
+      var mt = document.querySelector('meta[name="mrvn-build"]');
+      var cur = mt ? mt.content : "";
+      if (!cur) return;
+      fetch(location.pathname, { cache: "no-store" }).then(function(r) {
+        return r.text();
+      }).then(function(t) {
+        var m = t.match(/name="mrvn-build" content="([^"]+)"/);
+        if (m && m[1] !== cur) location.replace(location.pathname + "?b=" + encodeURIComponent(m[1]) + location.hash);
+      }).catch(function() {
+      });
+    } catch (e) {
+    }
   }
-}, 4e3);
+  setTimeout(vc, 4e3);
+  window.addEventListener("pageshow", function(e) {
+    if (e && e.persisted) setTimeout(vc, 1500);
+  });
+})();
 (function() {
   var b = null, iv = null;
   window.__catFail = function() {
@@ -3691,6 +3696,7 @@ window.addEventListener("error", function(ev) {
   function applyContent(set, force) {
     const M = window.MRVN;
     if (!M) return;
+    document.body.classList.add("shop-ready");
     const __sg = JSON.stringify(set || {});
     if (!force && __sg === window.__appliedSg) return;
     window.__appliedSg = __sg;
@@ -3753,6 +3759,20 @@ window.addEventListener("error", function(ev) {
   window.__reapply = () => {
     if (window.__lastSet) applyContent(window.__lastSet, true);
   };
+  try {
+    const __sc = JSON.parse(localStorage.getItem("mrvn_shopcache"));
+    if (__sc && typeof __sc === "object") {
+      applyShop(__sc);
+      applyContent(__sc);
+    }
+  } catch (e) {
+  }
+  setTimeout(() => {
+    try {
+      document.body.classList.add("shop-ready");
+    } catch (e) {
+    }
+  }, 6e3);
   ready().then(async () => {
     const { set } = await data();
     applyShop(set);
