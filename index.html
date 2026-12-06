@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><!-- MRVN store v42 --><meta name="mrvn-build" content="v42">
+<head><!-- MRVN store v43 --><meta name="mrvn-build" content="v43">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -785,11 +785,15 @@ body:not(.data-ready) .product-row:empty,body:not(.data-ready) .product-grid:emp
 setTimeout(function() {
   try {
     if (/[?&]b=/.test(location.search)) return;
+    var cur = "";
+    var mt = document.querySelector('meta[name="mrvn-build"]');
+    if (mt) cur = mt.content;
+    if (!cur) return;
     fetch(location.pathname, { cache: "no-store" }).then(function(r) {
       return r.text();
     }).then(function(t) {
       var m = t.match(/name="mrvn-build" content="([^"]+)"/);
-      if (m && m[1] !== "v41") location.replace(location.pathname + "?b=" + encodeURIComponent(m[1]) + location.hash);
+      if (m && m[1] !== cur) location.replace(location.pathname + "?b=" + encodeURIComponent(m[1]) + location.hash);
     }).catch(function() {
     });
   } catch (e) {
@@ -2023,7 +2027,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
   }, language: () => markLang(), posts: () => {
     window.__renderPosts && window.__renderPosts();
     ensureAuth().then((g) => {
-      if (g && Auth.current && /^#\/?posts/.test(location.hash) && window.__renderPosts) window.__renderPosts();
+      if (g && Auth.current && /^#\/?posts/.test(location.hash) && window.__renderPosts) window.__renderPosts(true);
     }).catch(() => {
     });
   }, report: () => {
@@ -2236,6 +2240,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     }
   });
   const navigate = async () => {
+    window.__navDone = 1;
     const { name, params } = parseRoute();
     showPage(name);
     setActiveNav(name);
@@ -2589,7 +2594,13 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
       if (b) b.click();
       else toast(L2("الإشعارات", "Notifications"));
     });
-    window.addEventListener("hashchange", navigate);
+    window.addEventListener("hashchange", () => {
+      if (window.__skipNav) {
+        window.__skipNav = 0;
+        return;
+      }
+      navigate();
+    });
   };
   const populateFilterChips = () => {
     const sizes = /* @__PURE__ */ new Set(), colors = /* @__PURE__ */ new Set(), cats = /* @__PURE__ */ new Set();
@@ -2729,7 +2740,7 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     const y = $("#year");
     if (y) y.textContent = (/* @__PURE__ */ new Date()).getFullYear();
     try {
-      if (!DB.isDemo) {
+      if (!DB.isDemo && !window.__catShown) {
         const cc = JSON.parse(localStorage.getItem("mrvn_cat_cache"));
         if (cc && Array.isArray(cc[0]) && Array.isArray(cc[1])) {
           applyCatalog(cc[0], cc[1]);
@@ -2740,12 +2751,25 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
     }
     bindGlobal();
     updateBadges();
-    if (!location.hash) location.hash = "#/home";
+    if (!location.hash) {
+      window.__skipNav = 1;
+      location.hash = "#/home";
+    }
     if (/^#\/(language|account)/.test(location.hash)) {
       window.__rep = true;
+      window.__skipNav = 1;
       location.replace("#/home");
     }
-    navigate();
+    const __pg0 = parseRoute().name;
+    if (!window.__navDone && (window.__catShown || ["about", "returns", "privacy", "faq", "contact", "language", "report", "success"].includes(__pg0))) navigate();
+    setTimeout(() => {
+      if (!window.__navDone) {
+        try {
+          navigate();
+        } catch (e) {
+        }
+      }
+    }, 3500);
     if (window.__catShown) hideSplash(250);
   };
   const init = async () => {
@@ -2772,10 +2796,12 @@ window.MRVN_SHOP_INFO = { brand: "MRVN", whatsapp: "+200000000000", email: "hell
         };
         var _pp = DB.listProducts(), _cp = DB.listCategories();
         var _r = await Promise.all([_tm(_pp, []), _tm(_cp, [])]);
-        applyCatalog(_r[0], _r[1]);
-        window.__catShown = true;
-        navigate();
-        hideSplash(300);
+        if (!window.__catShown) {
+          applyCatalog(_r[0], _r[1]);
+          window.__catShown = true;
+          navigate();
+          hideSplash(300);
+        }
         setTimeout(function() {
           if (!window.__catOk) {
             try {
@@ -2866,34 +2892,35 @@ window.addEventListener("error", function(ev) {
   const LIVE = { ok: {}, sg: "" };
   const openCm = /* @__PURE__ */ new Set();
   const FOL = { ids: /* @__PURE__ */ new Set(), on: false };
+  let __dataP = null;
   async function data() {
     const D = await ready();
     if (!D || D.isDemo) return { posts: lg("posts") || [], replies: lg("post_replies") || [], likes: lg("post_likes") || [], set: lg("settings") || {}, demo: true };
     if (LIVE.ok.p && LIVE.ok.r && LIVE.ok.l && LIVE.ok.s) return { posts: LIVE.p, replies: LIVE.r, likes: LIVE.l, set: LIVE.s, err: null, project: D.firestore.app.options.projectId };
-    let posts = [], replies = [], likes = [], set = {}, err = null;
+    if (__dataP) return __dataP;
+    __dataP = (async () => {
+      const f = D.firestore;
+      let err = null;
+      const quiet = (p) => p.catch((e) => {
+        console.error("[MRVN data]", e);
+        return null;
+      });
+      const [ps, rs, lk, x] = await Promise.all([f.collection("posts").get().catch((e) => {
+        console.error("[MRVN posts]", e);
+        err = e.code || e.message;
+        return null;
+      }), quiet(f.collection("post_replies").get()), quiet(f.collection("post_likes").get()), quiet(f.collection("settings").doc("shop").get())]);
+      const posts = ps ? ps.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      const replies = rs ? rs.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      const likes = lk ? lk.docs.map((d) => ({ id: d.id, ...d.data() })) : [];
+      const set = x && x.exists ? x.data() : {};
+      return { posts, replies, likes, set, err, project: f.app.options.projectId };
+    })();
     try {
-      posts = (await D.firestore.collection("posts").get()).docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (e) {
-      console.error("[MRVN posts]", e);
-      err = e.code || e.message;
+      return await __dataP;
+    } finally {
+      __dataP = null;
     }
-    try {
-      replies = (await D.firestore.collection("post_replies").get()).docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (e) {
-      console.error("[MRVN replies]", e);
-    }
-    try {
-      likes = (await D.firestore.collection("post_likes").get()).docs.map((d) => ({ id: d.id, ...d.data() }));
-    } catch (e) {
-      console.error("[MRVN likes]", e);
-    }
-    try {
-      const x = await D.firestore.collection("settings").doc("shop").get();
-      set = x.exists ? x.data() : {};
-    } catch (e) {
-      console.error("[MRVN settings]", e);
-    }
-    return { posts, replies, likes, set, err, project: D.firestore.app.options.projectId };
   }
   const applyShop = (set) => {
     if (!window.MRVN_SHOP_INFO) return;
@@ -3031,10 +3058,9 @@ window.addEventListener("error", function(ev) {
     el.textContent = (dd ? dd + L2(" يوم ", "d ") : "") + z(h) + ":" + z(m) + ":" + z(sc);
   });
   setInterval(cdTick, 1e3);
-  async function render(keep) {
-    if (!isPosts()) return;
-    if (window.__startPostsLive) window.__startPostsLive();
-    const { posts, replies, likes, set, err, demo, project } = await data();
+  window.__postSkel = [1, 2, 3].map(() => '<article class="xp"><div class="xp-in"><div class="xp-av" style="background:#ececec"></div><div class="xp-main"><div style="height:14px;background:#ececec;border-radius:7px;width:45%;margin:8px 0"></div><div style="height:11px;background:#f1f1f1;border-radius:6px;width:92%;margin:8px 0"></div><div style="height:11px;background:#f1f1f1;border-radius:6px;width:68%;margin:8px 0"></div><div style="height:110px;background:#f4f4f4;border-radius:12px;margin-top:8px"></div></div></div></article>').join("");
+  function drawPosts(d, keep) {
+    const { posts, replies, likes, set, err, demo, project } = d;
     applyShop(set);
     const p = set.profile || { name: "MRVN" };
     document.querySelectorAll(".page").forEach((x) => x.hidden = x.dataset.page !== "posts");
@@ -3133,6 +3159,33 @@ window.addEventListener("error", function(ev) {
     cdTick();
     labels();
     if (!keep) window.scrollTo({ top: 0 });
+  }
+  async function render(keep) {
+    if (!isPosts()) return;
+    if (window.__startPostsLive) window.__startPostsLive();
+    if (!keep && !(LIVE.ok.p && LIVE.ok.r && LIVE.ok.l && LIVE.ok.s)) {
+      const c = lg("posts_c");
+      if (c && c.p) {
+        try {
+          drawPosts({ posts: c.p, replies: c.r || [], likes: c.l || [], set: lg("shopcache") || {}, err: null }, true);
+        } catch (e) {
+          console.warn("posts cache", e);
+        }
+      } else {
+        const fd = $("#pg-feed");
+        if (fd && !fd.children.length) fd.innerHTML = window.__postSkel;
+      }
+    }
+    const d = await data();
+    if (!isPosts()) return;
+    if (!d.demo && !d.err) {
+      try {
+        const j = JSON.stringify({ p: (d.posts || []).slice(0, 60), r: (d.replies || []).slice(0, 300), l: (d.likes || []).slice(0, 800) });
+        if (j.length < 9e5) localStorage.setItem("mrvn_posts_c", j);
+      } catch (e) {
+      }
+    }
+    drawPosts(d, keep);
   }
   window.__renderPosts = render;
   document.addEventListener("submit", async (e) => {
@@ -3635,9 +3688,12 @@ window.addEventListener("error", function(ev) {
     }, 1500);
   })();
   const SECT = { cats: "home.cats", new: "home.new", offer: "home.offer.title", best: "home.best", split: "home.men.title", kids: "home.kids" };
-  function applyContent(set) {
+  function applyContent(set, force) {
     const M = window.MRVN;
     if (!M) return;
+    const __sg = JSON.stringify(set || {});
+    if (!force && __sg === window.__appliedSg) return;
+    window.__appliedSg = __sg;
     window.__lastSet = set;
     const LG = document.body.dataset.lang || "ar";
     const PGK = (pg2, k) => {
@@ -3695,7 +3751,7 @@ window.addEventListener("error", function(ev) {
     }
   }
   window.__reapply = () => {
-    if (window.__lastSet) applyContent(window.__lastSet);
+    if (window.__lastSet) applyContent(window.__lastSet, true);
   };
   ready().then(async () => {
     const { set } = await data();
@@ -3828,8 +3884,8 @@ window.addEventListener("error", function(ev) {
   backBtn();
   window.addEventListener("hashchange", () => setTimeout(backBtn, 0));
   window.addEventListener("hashchange", () => setTimeout(async () => {
-    const set = LIVE.ok.s ? LIVE.s : (await data()).set;
-    applyContent(set);
+    const set = LIVE.ok.s ? LIVE.s : window.MRVN && MRVN.DB && MRVN.DB.isDemo ? (await data()).set : null;
+    if (set) applyContent(set);
   }, 60));
 })();
 </script>
